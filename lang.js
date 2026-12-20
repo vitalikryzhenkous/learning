@@ -42,8 +42,8 @@ function route(h){root=$('lbody');CORE.initVoice();leave();
 function hub(){const ds=decks();
   root.innerHTML='<h1>Языки</h1><p class="lead">Короткие сессии по 5 минут: вспомни слово, послушай, повтори вслух. Пропуски ничего не сжигают: карточки просто подождут.</p><p class="lnote" id="lnote" hidden></p>'+
   '<div class="dgrid">'+ds.map(d=>{const s=stats(d);const pct=Math.round(100*s.solid/Math.max(1,s.total));
-    return '<a class="dtile" href="#deck-'+esc(d.id)+'" style="--dc:'+esc(d.color||'#0a5cff')+'"><div class="dtop"><span class="flag">'+esc(d.flag||d.id.toUpperCase())+'</span><h2>'+esc(d.title)+'</h2></div><p>'+esc(d.about||'')+'</p>'+
-    '<div class="dbar"><span style="width:'+pct+'%"></span></div><div class="dnums"><b>'+s.solid+'</b> закреплено · <b>'+s.learn+'</b> изучаю · <b>'+s.fresh+'</b> новых'+(s.due?' · <b class="due">'+s.due+' пора повторить</b>':'')+'</div>'+(d.custom?'<span class="chip">своя колода</span>':'')+'</a>'}).join('')+'</div>'+
+    return '<a class="dtile" href="#deck-'+esc(d.id)+'" style="--dc:'+esc(d.color||'#3D5A99')+'"><div class="dtop"><span class="flag">'+esc(d.flag||d.id.toUpperCase())+'</span><h2>'+esc(d.title)+'</h2></div><p>'+esc(d.about||'')+'</p>'+
+    CORE.ladder([s.fresh,s.learn,s.solid],['новые','изучаю','закреплено'],d.color||'#3D5A99')+'<div class="dnums">'+(s.due?'<b class="due">'+s.due+' пора повторить</b>':'повторять пока нечего')+'<span>всего '+s.total+'</span></div>'+(d.custom?'<span class="chip">своя колода</span>':'')+'</a>'}).join('')+'</div>'+
   '<details class="box addd"><summary><b>Добавить свою колоду</b></summary><p class="anal">Вставь JSON: объект колоды или просто список карточек. Поля карточки: w (слово), ru (перевод), ex и exRu (пример и перевод), ipa, lvl, kind, lit, note. Колода сохранится в этом браузере.</p>'+
   '<div class="two" style="margin:10px 0"><label>Название<input id="dn" type="text" placeholder="Deutsch A1" class="inp"></label><label>Язык озвучки<select id="dl" class="inp"><option value="en-GB">английский</option><option value="pl-PL">польский</option><option value="de-DE">немецкий</option><option value="es-ES">испанский</option><option value="fr-FR">французский</option><option value="it-IT">итальянский</option><option value="uk-UA">украинский</option></select></label></div>'+
   '<textarea id="dj" placeholder=\'[{"w":"der Bahnhof","ru":"вокзал","ex":"Wo ist der Bahnhof?","exRu":"Где вокзал?","lvl":"A1"}]\'></textarea><div class="ctl"><button type="button" class="main" id="dadd">Добавить колоду</button><span id="dmsg" class="anal"></span></div>'+
@@ -58,7 +58,7 @@ function hub(){const ds=decks();
   root.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{S.custom=S.custom.filter(d=>d.id!==b.dataset.del);save();hub()}));
 }
 function deckView(d,mode){const s=stats(d);
-  root.innerHTML='<a class="back" href="#lang">← Все колоды</a><div class="dh2" style="--dc:'+esc(d.color||'#0a5cff')+'"><span class="flag">'+esc(d.flag||'')+'</span><div><h1>'+esc(d.title)+'</h1><p class="anal">'+esc(d.about||'')+'</p></div></div>'+
+  root.innerHTML='<a class="back" href="#lang">← Все колоды</a><div class="dh2" style="--dc:'+esc(d.color||'#3D5A99')+'"><span class="flag">'+esc(d.flag||'')+'</span><div><h1>'+esc(d.title)+'</h1><p class="anal">'+esc(d.about||'')+'</p></div></div>'+
   '<p class="lnote" id="lnote" hidden></p>'+
   '<div class="dstat"><div><b>'+s.solid+'</b><span>закреплено</span></div><div><b>'+s.learn+'</b><span>изучаю</span></div><div><b>'+s.fresh+'</b><span>новых</span></div><div><b>'+s.due+'</b><span>пора повторить</span></div></div>'+
   '<div class="ltabs">'+[['review','Повторение'],['sounds','Звуки'],['shadow','Повтори за диктором'],['list','Все карточки']].map(([k,t])=>'<a href="#deck-'+esc(d.id)+'-'+k+'" class="'+((mode||'review')===k?'on':'')+'">'+t+'</a>').join('')+'</div><div id="lview"></div>';

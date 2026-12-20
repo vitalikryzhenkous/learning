@@ -1,6 +1,6 @@
 // Колода: английский B2–C1 для работы и интервью. Формат колоды описан в decks/README.md.
 (window.DECKS=window.DECKS||[]).push({
-id:'en',title:'English B2–C1',short:'Английский',flag:'EN',lang:'en-GB',color:'#0a5cff',
+id:'en',title:'English B2–C1',short:'Английский',flag:'EN',lang:'en-GB',color:'#3D5A99',
 about:'Слова, фразовые глаголы и идиомы, которые звучат на созвонах, в ревью кода и на интервью. Перевод на русский, пример и транскрипция.',
 cards:[
 // слова и коллокации B2
