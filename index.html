@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Тренажёр навыков: ядро с общими механиками практики (уровни освоения, интервальное повторение, журнал, один шаг, голос и звук) и подключаемые модули: live coding (задачи по паттернам с тестами), системный дизайн (каталог механик), языки (английский B2–C1, польский A1–A2, звуки), укулеле (тюнер, уровни, аккорды, бои). Каталог механик и паттернов за инструментами AI-инженерии, систем и фронтенда в духе refactoring.guru. Схема метро из шести линий, у каждой механики анимированная схема хода процесса, пример кода с признаками, когда применять и связи. Квиз по системному дизайну: бизнес-кейс, выбор механик, сверка с эталонной схемой и компромиссами; тренажёр «угадай механику по коду».">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="coach.css">
+<link rel="stylesheet" href="pat.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -738,6 +739,7 @@ html.morev{overflow:hidden}
 <section id="lang" hidden><div class="band"><div class="wrap" id="lbody"></div></div></section>
 <section id="uke" hidden><div class="band"><div class="wrap" id="ukebody"></div></div></section>
 <section id="cue" hidden><div class="band"><div class="wrap" id="cuebody"></div></div></section>
+<section id="pat" hidden><div class="band"><div class="wrap" id="patbody"></div></div></section>
 </main>
 <footer class="band foot"><div class="wrap">Ядро и модули: каждый модуль — отдельный файл, прогресс хранится в этом браузере. Механики: инструменты указаны на декабрь 2026, механика и связи остаются; структура карточки как на refactoring.guru. Языки: интервальное повторение по мотивам FSRS, тренировка звуков на слух разными голосами (HVPT). Укулеле: строй GCEA, синтез струны в браузере, упражнение «смена за минуту» по методике JustinGuitar.</div></footer>
 
@@ -1125,6 +1127,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#lines',P.map(p=>({'Лин
 <script src="lang.js"></script>
 <script src="uke.js"></script>
 <script src="cue.js"></script>
+<script src="pat.js"></script>
 <script>CORE.start()</script>
 </body>
 </html>
