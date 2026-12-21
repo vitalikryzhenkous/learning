@@ -201,8 +201,9 @@ function how(){root.innerHTML='<a class="back" href="#lc">← Задачи</a><h
 function kata(k,step){if(!S.k[k.id]?.seen)mark(k.id,'seen');const s=ks(k.id);
   const done={ask:s.ask,idea:s.pat,code:s.pass,cx:s.cx,say:s.say};
   root.innerHTML='<a class="back" href="#lc">← Задачи</a><div class="dh" style="--c:#2e7d6b"><span class="pill">'+esc(PATS[k.pat].n)+' · '+esc(k.lvl)+'</span><h1>'+esc(k.n)+'</h1><p class="gist">'+esc(k.task)+'</p><div class="exs">'+k.ex.map(e=>'<code>'+esc(e)+'</code>').join('')+'</div></div>'+
-  lane(step,done)+'<div id="lstep" class="prac" style="--c:#2e7d6b"></div>';
+  '<div id="lcoach"></div>'+lane(step,done)+'<div id="lstep" class="prac" style="--c:#2e7d6b"></div>';
   root.querySelectorAll('.lane2 li').forEach(li=>li.querySelector('button').addEventListener('click',()=>kata(k,+li.dataset.i)));
+  if(window.LCCOACH)LCCOACH.mount($('lcoach'),k,step===0&&!s.pass);
   const v=$('lstep');
   [askV,ideaV,codeV,cxV,sayV][step](k,v,()=>kata(k,Math.min(4,step+1)))}
 function nextBtn(t){return '<div class="ctl"><button type="button" class="go" data-next>'+(t||'Дальше')+'</button></div>'}
@@ -253,7 +254,7 @@ function sayV(k,v){const s=ks(k.id);
   $('lsay').addEventListener('change',e=>{mark(k.id,'say',e.target.checked?1:0);const L=lv(k.id);
     $('lsf').innerHTML=e.target.checked?'<div class="pfb '+(L===4?'good':'bad')+'">'+(L===4?'Ступень «Объясню»: задача решена, сложность названа, объяснение готово.':'Чтобы дойти до «Объясню», нужны ещё '+[!s.pass&&'пройденные тесты',!s.cx&&'верная сложность'].filter(Boolean).join(' и ')+'.')+'</div>':''})}
 
-CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',
+CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',short:'Код',
   about:'Задачи интервью по паттернам: уточнить, найти идею, написать код с тестами, оценить сложность, объяснить.',
   lv:LVN,
   sub:[['Задачи','#lc',h=>h==='lc'||(h.startsWith('lc-')&&h!=='lc-how')],['Как проходить интервью','#lc-how',h=>h==='lc-how']],

@@ -69,7 +69,7 @@ function tone(f,dur){const a=ctx();if(!a)return()=>{};const t=a.currentTime,o=a.
 // ---------- языки интерфейса ----------
 const LANGS=[['ru','RU','Русский'],['en','EN','English'],['uk','UK','Українська']];
 const DICT={
- 'Развитие':['Growth','Розвиток'],'Библиотека':['Library','Бібліотека'],'Настройка':['Setup','Налаштування'],
+ 'Развитие':['Growth','Розвиток'],'Ещё':['More','Ще'],'Модули':['Modules','Модулі'],'Код':['Code','Код'],'Дизайн':['Design','Дизайн'],'Библиотека':['Library','Бібліотека'],'Настройка':['Setup','Налаштування'],
  'Системный дизайн':['System design','Системний дизайн'],'Языки':['Languages','Мови'],'Укулеле':['Ukulele','Укулеле'],
  'Задачи':['Problems','Задачі'],'Как проходить интервью':['How to interview','Як проходити інтервʼю'],'Каталог':['Catalog','Каталог'],'Кейсы':['Cases','Кейси'],'Угадай по коду':['Guess from code','Вгадай за кодом'],
  'Признаки':['Signs','Ознаки'],'Шпаргалка':['Cheat sheet','Шпаргалка'],'Узнай по признаку':['Spot the pattern','Впізнай за ознакою'],
@@ -91,12 +91,26 @@ function register(m){mods.push(m)}
 function active(){const ord=S.order||[];return mods.filter(m=>!S.off[m.id]).sort((a,b)=>{const i=ord.indexOf(a.id),j=ord.indexOf(b.id);return (i<0?99:i)-(j<0?99:j)})}
 function levels(m){const sk=(m.skills&&m.skills())||[];const cnt=[0,0,0,0,0];sk.forEach(s=>cnt[Math.max(0,Math.min(4,s.lv|0))]++);return {sk,cnt}}
 function pct(m){const {sk,cnt}=levels(m);return sk.length?Math.round(100*(cnt[3]+cnt[4]*1.0)/sk.length):0}
-function nav(act,h){$('cnav').innerHTML='<a href="#" class="'+(!act&&!h?'on':'')+'">'+tr('Развитие')+'</a>'+active().map(m=>'<a href="'+esc(m.home)+'" class="'+(m===act?'on':'')+'" style="--mc:'+esc(m.color)+'"><i></i>'+esc(tr(m.title))+'</a>').join('')+
+const ICON={home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'};
+const BAR_MAX=4;
+function nav(act,h){const A=active();const lbl=(full,short)=>'<span class="lf">'+esc(full)+'</span><span class="ls">'+esc(short||full)+'</span>';
+  const extra=A.slice(BAR_MAX).includes(act)||h==='library'||h==='setup';
+  $('cnav').innerHTML='<a href="#" class="hm '+(!act&&!h?'on':'')+'">'+ICON.home+lbl(tr('Развитие'))+'</a>'+A.map((m,i)=>'<a href="'+esc(m.home)+'" class="md'+(i>=BAR_MAX?' ovf':'')+(m===act?' on':'')+'" style="--mc:'+esc(m.color)+'"><i></i>'+lbl(tr(m.title),tr(m.short||m.title))+'</a>').join('')+
   '<a href="#library" class="cx '+(h==='library'?'on':'')+'">'+tr('Библиотека')+'</a><a href="#setup" class="cx '+(h==='setup'?'on':'')+'">'+tr('Настройка')+'</a>'+
-  '<span class="clang" role="group" aria-label="Language">'+LANGS.map(([k,s,n])=>'<button type="button" data-l="'+k+'" aria-pressed="'+(S.lang===k)+'" title="'+n+'">'+s+'</button>').join('')+'</span>';
-  $('cnav').querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+  '<span class="clang" role="group" aria-label="Language">'+LANGS.map(([k,s,n])=>'<button type="button" data-l="'+k+'" aria-pressed="'+(S.lang===k)+'" title="'+n+'">'+s+'</button>').join('')+'</span>'+
+  '<button type="button" class="cmb'+(extra?' on':'')+'" aria-expanded="false" aria-controls="cmore">'+ICON.more+lbl(tr('Ещё'))+'</button>';
+  const more=$('cmore');more.innerHTML='<div class="cmp" role="dialog" aria-label="'+esc(tr('Ещё'))+'"><span class="cgrab" aria-hidden="true"></span>'+
+    (A.length>BAR_MAX?'<b class="ok0">'+tr('Модули')+'</b>'+A.slice(BAR_MAX).map(m=>'<a href="'+esc(m.home)+'" class="'+(m===act?'on':'')+'" style="--mc:'+esc(m.color)+'"><i></i>'+esc(tr(m.title))+'</a>').join(''):'')+
+    '<a href="#library" class="'+(h==='library'?'on':'')+'">'+tr('Библиотека')+'<small>'+L({ru:'подключить или отключить модули',en:'add or remove modules',uk:'підключити чи вимкнути модулі'})+'</small></a>'+
+    '<a href="#setup" class="'+(h==='setup'?'on':'')+'">'+tr('Настройка')+'<small>'+L({ru:'цели, увлечения, ритм дня',en:'goals, interests, daily rhythm',uk:'цілі, захоплення, ритм дня'})+'</small></a>'+
+    '<b class="ok0">'+L({ru:'Язык интерфейса',en:'Interface language',uk:'Мова інтерфейсу'})+'</b><span class="clang big" role="group" aria-label="Language">'+LANGS.map(([k,s,n])=>'<button type="button" data-l="'+k+'" aria-pressed="'+(S.lang===k)+'">'+n+'</button>').join('')+'</span></div>';
+  more.hidden=true;
+  const mb=$('cnav').querySelector('.cmb');const setMore=o=>{more.hidden=!o;mb.setAttribute('aria-expanded',o);document.documentElement.classList.toggle('morev',o)};setMore(false);
+  mb.addEventListener('click',()=>setMore(more.hidden));
+  more.addEventListener('click',e=>{if(e.target===more||e.target.closest('a'))setMore(false)});
+  document.querySelectorAll('#cnav [data-l],#cmore [data-l]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
   const sub=act&&act.sub?act.sub:null;$('csub').hidden=!sub;
-  if(sub)$('csub').innerHTML='<div class="wrap">'+sub.map(([t,href,f])=>'<a href="'+esc(href)+'" class="'+(f(h)?'on':'')+'">'+esc(tr(t))+'</a>').join('')+'</div>';
+  if(sub){$('csub').innerHTML='<div class="wrap">'+sub.map(([t,href,f])=>'<a href="'+esc(href)+'" class="'+(f(h)?'on':'')+'">'+esc(tr(t))+'</a>').join('')+'</div>';const on=$('csub').querySelector('a.on'),w=$('csub').firstChild;if(on)w.scrollLeft=Math.max(0,on.offsetLeft-w.clientWidth/2+on.offsetWidth/2)}
   const n=$('cnote');if(n){n.hidden=!(act&&S.lang!=='ru');n.textContent=L({ru:'',en:'Lessons inside the modules are in Russian for now. The interface is translated; lesson translation is the next step.',uk:'Уроки всередині модулів поки російською. Інтерфейс перекладено, переклад уроків — наступний крок.'})}}
 let cur=null;
 function route(){const h=decodeURIComponent(location.hash.slice(1));
@@ -109,7 +123,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));
   else{let t='';try{t=m.show(h)||''}catch(e){console.error(e)}document.title=(t?t+' · ':'')+(t===m.title?'':tr(m.title)+' · ')+L(TITLE)}
   scrollTo(0,0)}
 const TITLE={ru:'Тренажёр навыков',en:'Skills trainer',uk:'Тренажер навичок'};
-function start(){S.goals=(S.goals||[]).filter(g=>g&&g.id).map(g=>Object.assign({},GOALS.find(x=>x.id===g.id)||{},g));document.documentElement.lang=S.lang;addEventListener('hashchange',route);route()}
+function start(){S.goals=(S.goals||[]).filter(g=>g&&g.id).map(g=>Object.assign({},GOALS.find(x=>x.id===g.id)||{},g));document.documentElement.lang=S.lang;addEventListener('hashchange',route);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cmore').hidden){$('cmore').hidden=true;document.documentElement.classList.remove('morev');document.querySelector('#cnav .cmb')?.setAttribute('aria-expanded','false')}});route()}
 
 // ---------- цели, увлечения, ритм ----------
 const GOALS=[
@@ -201,7 +215,7 @@ function hub(){const root=$('hubbody');const A=active();const LL=A.map(m=>({m,..
   (S.goals.length?'<h2 class="hh">'+L({ru:'Твои цели',en:'Your goals',uk:'Твої цілі'})+'</h2><div class="goals">'+S.goals.map(g=>{const m=mods.find(x=>x.id===g.mod),p=goalPct(g);
     return '<a class="goal" href="'+(m?esc(m.home):'#library')+'" style="--mc:'+esc(m?m.color:'#8a8f98')+'"><b>'+esc(L(g))+'</b><span>'+(m?esc(tr(m.title)):L({ru:'модуль в плане',en:'module planned',uk:'модуль у плані'}))+(g.by?' · '+L({ru:'к ',en:'by ',uk:'до '})+esc(new Date(g.by).toLocaleDateString(S.lang==='uk'?'uk-UA':S.lang==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long'})):'')+'</span>'+(p==null?'':'<div class="gbar"><i style="width:'+p+'%"></i></div><em>'+p+'%</em>')+'</a>'}).join('')+'<a class="goal add" href="#setup">+ '+L({ru:'цель',en:'goal',uk:'ціль'})+'</a></div>':'')+
   '<div class="hmap" id="hmap" style="grid-template-rows:repeat('+rows+',auto)"><svg id="hsvg" aria-hidden="true"></svg>'+
-    '<div class="hcore" id="hcore" style="grid-row:1/'+(rows+1)+'"><span class="ok0">'+L({ru:'Ядро',en:'Core',uk:'Ядро'})+'</span><h2>'+L({ru:'Общие механики',en:'Shared mechanics',uk:'Спільні механіки'})+'</h2><ul>'+SHARED.map(([t,d])=>'<li><b>'+L(t)+'</b><span>'+L(d)+'</span></li>').join('')+'</ul></div>'+
+    '<div class="hcore" id="hcore" style="grid-row:1/'+(rows+1)+'"><span class="ok0">'+L({ru:'Ядро',en:'Core',uk:'Ядро'})+'</span><h2>'+L({ru:'Общие механики',en:'Shared mechanics',uk:'Спільні механіки'})+'</h2><button type="button" class="hcmore" aria-expanded="false" onclick="const c=this.parentNode,o=c.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',o)">'+L({ru:'Что внутри',en:'What is inside',uk:'Що всередині'})+' · '+SHARED.length+'</button><ul>'+SHARED.map(([t,d])=>'<li><b>'+L(t)+'</b><span>'+L(d)+'</span></li>').join('')+'</ul></div>'+
     LL.map(({m,sk,cnt},i)=>'<div class="hmod" data-m="'+esc(m.id)+'" style="--mc:'+esc(m.color)+';grid-column:'+(i%2?3:1)+';grid-row:'+(Math.floor(i/2)+1)+'"><span class="hm1"><i></i>'+L({ru:'Модуль',en:'Module',uk:'Модуль'})+'</span>'+
       '<button type="button" class="hdrag" aria-label="'+L({ru:'Переместить модуль: перетащи или нажимай стрелки',en:'Move module: drag or use arrow keys',uk:'Перемістити модуль: перетягни або тисни стрілки'})+'" title="'+L({ru:'Перетащи, чтобы поменять место',en:'Drag to reorder',uk:'Перетягни, щоб змінити місце'})+'">⠿</button>'+
       '<h3><a class="hmlink" href="'+esc(m.home)+'">'+esc(tr(m.title))+'</a></h3><p>'+esc(tr(m.about)||'')+'</p>'+bar(cnt,m.color,lab(m).slice(1))+
@@ -209,9 +223,9 @@ function hub(){const root=$('hubbody');const A=active();const LL=A.map(m=>({m,..
   '<p class="anal hdrhint">'+L({ru:'Модули можно переставлять: потяни за ⠿. Подключить новые или отключить лишние — в ',en:'Reorder modules by dragging ⠿. Add or remove modules in the ',uk:'Модулі можна переставляти: потягни за ⠿. Підключити нові чи вимкнути зайві — у '})+'<a href="#library">'+tr('Библиотека').toLowerCase()+'</a>.</p>'+
   '<h2 class="hh">'+L({ru:'Как растут навыки',en:'How skills grow',uk:'Як ростуть навички'})+'</h2><p class="anal">'+L({ru:'Каждая строка — группа навыков модуля. В столбцах — сколько навыков стоит на каждой ступени, от «слышал» до «могу объяснить». Чем выше ступенька в заголовке, тем глубже освоено.',en:'Each row is a skill group of a module. Columns show how many skills sit on each step, from heard to can explain. The taller the step in the header, the deeper.',uk:'Кожен рядок — група навичок модуля. У стовпцях — скільки навичок стоїть на кожному щаблі, від «чув» до «можу пояснити». Що вищий щабель у заголовку, то глибше опановано.'})+'</p>'+
   '<div class="hgrid">'+LL.map(({m,sk})=>{const g={};sk.forEach(s=>{(g[s.g]=g[s.g]||[0,0,0,0,0])[Math.max(0,Math.min(4,s.lv|0))]++});
-    return '<div class="hg" style="--mc:'+esc(m.color)+'"><h3><i></i><a href="'+esc(m.home)+'">'+esc(tr(m.title))+'</a></h3><div class="hlv">'+[1,2,3,4].map(k=>'<span>'+sig(k)+' '+esc(lab(m)[k])+'</span>').join('')+'</div>'+
+    const wide=matchMedia('(min-width:761px)').matches;return '<details class="hg" style="--mc:'+esc(m.color)+'"'+(wide?' open':'')+'><summary><h3><i></i>'+(wide?'<a href="'+esc(m.home)+'">'+esc(tr(m.title))+'</a>':esc(tr(m.title)))+'</h3><span class="hgsum">'+L({ru:'начато ',en:'started ',uk:'розпочато '})+(sk.length-(sk.filter(x=>!(x.lv|0)).length))+' / '+sk.length+'</span></summary><div class="hgb"><div class="hlv">'+[1,2,3,4].map(k=>'<span>'+sig(k)+' '+esc(lab(m)[k])+'</span>').join('')+'</div>'+
       '<div class="hrow hhead"><span></span>'+[1,2,3,4].map(k=>'<span title="'+esc(lab(m)[k])+'">'+sig(k)+'</span>').join('')+'<em>'+L({ru:'всего',en:'total',uk:'усього'})+'</em></div>'+
-      Object.entries(g).map(([n,c])=>'<div class="hrow"><span>'+esc(n)+'</span>'+[1,2,3,4].map(k=>'<span class="hc'+(c[k]?' on':'')+'" data-k="'+k+'">'+(c[k]||'·')+'</span>').join('')+'<em>'+c.reduce((a,b)=>a+b,0)+'</em></div>').join('')+'</div>'}).join('')+'</div>'+
+      Object.entries(g).map(([n,c])=>'<div class="hrow"><span>'+esc(n)+'</span>'+[1,2,3,4].map(k=>'<span class="hc'+(c[k]?' on':'')+'" data-k="'+k+'">'+(c[k]||'·')+'</span>').join('')+'<em>'+c.reduce((a,b)=>a+b,0)+'</em></div>').join('')+'</div></details>'}).join('')+'</div>'+
   '<h2 class="hh">'+L({ru:'Практика за четыре недели',en:'Practice over four weeks',uk:'Практика за чотири тижні'})+'</h2><p class="anal">'+L({ru:'Точка — день, цвет — модуль, которым занимался. Пропуски ничего не сжигают: серий и штрафов нет, важен общий объём.',en:'A dot is a day, its colour the module you practised. Gaps burn nothing: no streaks or penalties, the total is what counts.',uk:'Крапка — день, колір — модуль, яким займався. Пропуски нічого не спалюють: серій і штрафів немає, важливий загальний обсяг.'})+'</p>'+cal()+
   '<details class="box harch"><summary><b>'+L({ru:'Как устроено: ядро и модули',en:'How it is built: core and modules',uk:'Як влаштовано: ядро й модулі'})+'</b></summary>'+arch()+'</details>';
   draw();wireDrag()}

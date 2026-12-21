@@ -2,10 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Тренажёр навыков</title>
 <meta name="claude:search" content="Тренажёр навыков: ядро с общими механиками практики (уровни освоения, интервальное повторение, журнал, один шаг, голос и звук) и подключаемые модули: live coding (задачи по паттернам с тестами), системный дизайн (каталог механик), языки (английский B2–C1, польский A1–A2, звуки), укулеле (тюнер, уровни, аккорды, бои). Каталог механик и паттернов за инструментами AI-инженерии, систем и фронтенда в духе refactoring.guru. Схема метро из шести линий, у каждой механики анимированная схема хода процесса, пример кода с признаками, когда применять и связи. Квиз по системному дизайну: бизнес-кейс, выбор механик, сверка с эталонной схемой и компромиссами; тренажёр «угадай механику по коду».">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="coach.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -73,6 +74,8 @@ textarea{min-height:110px;resize:vertical}
 .seq{background:var(--pan);border-radius:14px;padding:18px;margin-bottom:16px}
 .seqv{overflow-x:auto}
 .seqv svg{display:block;width:100%;min-width:520px;height:auto}
+.seqv.vert svg{min-width:0}
+.seqv .vlab .lab text{font-size:13px}
 .seqv text{font:600 14px Figtree,system-ui,sans-serif;fill:var(--ink)}
 .seqv .act rect{fill:var(--bg);stroke:var(--ink);stroke-width:2;transition:fill .3s,stroke .3s}
 .seqv .act.src rect{stroke:var(--c);stroke-width:3}
@@ -460,7 +463,7 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--rule);border-rad
 .lane2 b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pan);flex:none;font-size:13px}
 .lane2 li.ok b{background:#2e7d6b;color:#fff}
 .lane2 li.on button{border-color:#2e7d6b;box-shadow:0 0 0 4px color-mix(in srgb,#2e7d6b 18%,transparent)}
-@media(max-width:700px){.lane2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lane2 li::after{display:none}}
+@media(max-width:700px){.lane2{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.lane2 li::after{display:none}.lane2 button{flex-direction:column;gap:4px;padding:6px 2px;min-height:58px;font-size:11.5px;line-height:1.1;text-align:center;justify-content:center;border-width:1.5px}.lane2 b{width:24px;height:24px}}
 .lcp{margin-top:26px}
 .lch{margin-bottom:10px}
 .lch .anal{margin-top:4px}
@@ -636,10 +639,75 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--rule);border-rad
 .cueopt.bad{border-color:var(--A);background:color-mix(in srgb,var(--A) 12%,var(--bg))}
 .cueopt[disabled]{cursor:default}
 .cueres{margin-top:16px}.cueres p{margin:8px 0}.cueyes{color:var(--O)}.cueno{color:var(--A)}
+
+/* ---------- телефон: нижняя панель, лист «Ещё», плотная главная ---------- */
+.cnav .ls,.cnav svg,.cmb,.cmore,.hcmore{display:none}
+.cmore[hidden]{display:none!important}
+@media(max-width:760px){
+html{scroll-padding-top:64px}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.nav0{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;border-bottom:0;border-top:1px solid var(--rule);padding:0 4px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nav0 .wrap{overflow:visible;min-height:0;padding:4px 0}
+.cnav{width:100%;margin:0!important;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.cnav a,.cnav .cmb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px 2px!important;border:0;border-radius:14px;background:none;color:var(--mut);font:600 11.5px/1.1 Figtree,system-ui,sans-serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cnav .lf,.cnav .cx,.cnav>.clang,.cnav .ovf{display:none}
+.cnav .ls{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnav svg{display:block;width:24px;height:24px;fill:currentColor}
+.cnav .hm svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.cnav a i{width:12px;height:12px;margin:6px 0;box-shadow:0 0 0 0 transparent;transition:box-shadow .25s}
+.cnav a.on,.cnav .cmb.on,.cnav .cmb[aria-expanded=true]{background:none;color:var(--ink)}
+.cnav a.on i{box-shadow:0 0 0 5px color-mix(in srgb,var(--mc) 28%,transparent)}
+.cnav a.hm.on svg,.cnav .cmb.on svg,.cnav .cmb[aria-expanded=true] svg{background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:8px;box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 12%,transparent)}
+.csub{top:0;padding-top:env(safe-area-inset-top);padding-left:0;padding-right:0}
+.csub .wrap{padding:0 12px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 24px),transparent)}
+.csub .wrap::-webkit-scrollbar{display:none}
+.cmore{display:flex;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45);align-items:flex-end}
+.cmp{width:100%;max-height:80vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 16px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.cgrab{align-self:center;width:40px;height:5px;border-radius:9px;background:var(--rule);margin-bottom:6px}
+.cmp>a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:10px 16px;border-radius:14px;background:var(--pan);text-decoration:none;font-weight:700;font-size:17px}
+.cmp>a i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mc);margin-right:8px}
+.cmp>a small{font-weight:400;font-size:14px;color:var(--mut)}
+.cmp>a.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.cmp .ok0{margin:8px 0 0}
+.clang.big{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:3px}
+.clang.big button{min-height:44px;font-size:15px}
+html.morev{overflow:hidden}
+/* главная */
+#hubbody{display:flex;flex-direction:column}#hubbody>*{order:2}#hubbody>.htop{order:0}#hubbody>.snudge{order:1;margin-bottom:8px}
+.htop .lead{display:none}.htop h1{font-size:30px;margin-bottom:10px}
+.hmap{padding-left:0;gap:12px;margin-bottom:20px}
+.hmap svg{display:none}
+.hcore{padding:14px 16px;border-radius:18px}
+.hcore h2{margin-bottom:4px}
+.hcore ul{display:none}
+.hcore.open ul{display:block;margin-top:6px}
+.hcmore{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:none;color:var(--ink);font:600 14px Figtree,system-ui,sans-serif;cursor:pointer;margin-top:4px}
+.hmod{padding:14px 14px 12px}
+.hmod h3{font-size:19px;padding-right:40px}
+.hmod p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hdrhint{display:none}
+.lead{font-size:16px}
+.htop{margin-bottom:14px}
+.hg{padding:0;overflow:hidden}
+.hg>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;cursor:pointer}
+.hg>summary::-webkit-details-marker{display:none}
+.hg>summary h3{margin:0;flex:1}
+.hg>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
+.hg[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.hg>.hgb{padding:0 14px 12px}
+.hlv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hrow{grid-template-columns:minmax(0,1fr) repeat(4,30px) 32px;gap:3px}
+.hc{height:26px}
+.cal{padding:12px}
+.cdw,.cdg{gap:4px}
+.cd{min-height:40px;padding:3px 4px}
+}
+@media(min-width:761px){.hg>summary{list-style:none;pointer-events:none}.hg>summary::-webkit-details-marker{display:none}.hgsum{display:none}}
+.hgsum{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
-<nav class="nav0"><div class="wrap"><b>Тренажёр навыков</b><span class="cnav" id="cnav"></span></div></nav><nav class="csub" id="csub" hidden></nav><div class="cnote" id="cnote" hidden></div>
+<nav class="nav0"><div class="wrap"><b>Тренажёр навыков</b><span class="cnav" id="cnav"></span></div></nav><nav class="csub" id="csub" hidden></nav><div class="cmore" id="cmore" hidden></div><div class="cnote" id="cnote" hidden></div>
 <main>
 <section id="hub" hidden><div class="band"><div class="wrap" id="hubbody"></div></div></section>
 <section id="home" hidden>
@@ -675,6 +743,7 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--rule);border-rad
 
 <script src="core.js"></script>
 <script src="lc.js"></script>
+<script src="coach.js"></script>
 <script src="data.js"></script>
 <script src="extra.js"></script>
 <script src="v4.js"></script>
@@ -726,7 +795,9 @@ function seqPlayer(root,p){
   let i=-1,timer=0,raf=0,playing=false,geo=null,lastW=0,stopA=null;
   const n=p.ac.length,steps=p.sq;
   function draw(){
-    const Wd=Math.max(520,view.clientWidth||700);if(Wd===lastW)return;lastW=Wd;
+    const cw=view.clientWidth||700;
+    if(cw<520){if(cw===lastW)return;lastW=cw;drawV(cw);return}
+    const Wd=Math.max(520,cw);if(Wd===lastW)return;lastW=Wd;view.classList.remove('vert');
     const pad=Math.min(90,Wd/(n*2)),colW=(Wd-2*pad)/Math.max(1,n-1),bw=Math.min(160,colW-14),bh=44;
     const xs=p.ac.map((_,k)=>n===1?Wd/2:pad+k*colW);
     const seen={};let up=40,dn=40;
@@ -744,14 +815,30 @@ function seqPlayer(root,p){
     view.innerHTML=s+'<circle class="dot" r="7" cx="-20" cy="-20"/></svg>';
     paint(false);
   }
+  function drawV(Wd){
+    view.classList.add('vert');
+    const bw=Math.min(190,Wd*0.5),bh=42,row=78,cx=Wd/2,top=24,side=(Wd-bw)/2-6;
+    const ys=p.ac.map((_,k)=>top+bh/2+k*row);const H=ys[n-1]+bh/2+24;const seen={};
+    geo=steps.map(([a,b,lab],k)=>{const key=a+'-'+b,rep=seen[key]=(seen[key]||0)+1;const g={k,a,b,lab};
+      if(a===b){const x=cx+bw/2,y=ys[a],h=Math.min(side,34+(rep-1)*10);g.d='M'+x+' '+(y-12)+' C'+(x+h)+' '+(y-30)+' '+(x+h)+' '+(y+30)+' '+x+' '+(y+12);g.lx=x+h*.6;g.ly=y-bh/2-14}
+      else{const fwd=b>a,s=fwd?-1:1,x=cx+s*bw/2,h=Math.min(side,22+Math.abs(b-a)*16+(rep-1)*12),o=(b>a?1:-1)*Math.min(12,bh/4);
+        g.d='M'+x+' '+(ys[a]+o)+' C'+(x+s*h)+' '+(ys[a]+o)+' '+(x+s*h)+' '+(ys[b]-o)+' '+x+' '+(ys[b]-o);g.lx=cx;g.ly=(ys[a]+ys[b])/2}
+      g.tw=Math.min(Wd-8,g.lab.length*7.4+14);g.lx=Math.max(g.tw/2+4,Math.min(Wd-g.tw/2-4,g.lx));return g});
+    let s='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="Ход процесса: '+esc(p.n)+'"><defs><marker id="ah0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mut)"/></marker><marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c)"/></marker></defs>';
+    geo.forEach(g=>{s+='<g class="msg" data-k="'+g.k+'"><path class="arc" d="'+g.d+'"/></g>'});
+    ys.forEach((y,k)=>{s+='<g class="act" data-a="'+k+'"><rect x="'+(cx-bw/2)+'" y="'+(y-bh/2)+'" width="'+bw+'" height="'+bh+'" rx="10"/><text x="'+cx+'" y="'+(y+5)+'" text-anchor="middle">'+esc(p.ac[k])+'</text></g>'});
+    geo.forEach(g=>{s+='<g class="msg vlab" data-k="'+g.k+'"><g class="lab"><rect class="bg" x="'+(g.lx-g.tw/2)+'" y="'+(g.ly-12)+'" width="'+g.tw+'" height="22" rx="6"/><text x="'+g.lx+'" y="'+(g.ly+4)+'" text-anchor="middle">'+esc(g.lab)+'</text></g></g>'});
+    view.innerHTML=s+'<circle class="dot" r="7" cx="-20" cy="-20"/></svg>';
+    paint(false);
+  }
   function lightNode(k,cls){view.querySelectorAll('.act').forEach(a=>{a.classList.toggle(cls,+a.dataset.a===k)})}
   function paint(move){
     view.querySelectorAll('.msg').forEach(m=>{const k=+m.dataset.k;m.classList.toggle('past',k<i);m.classList.toggle('now',k===i);
-      m.querySelector('.arc').setAttribute('marker-end','url(#ah'+(k===i?1:0)+')')});
+      m.querySelector('.arc')?.setAttribute('marker-end','url(#ah'+(k===i?1:0)+')')});
     cap.innerHTML=i<0?'<span>Готово к запуску</span>Нажми «Пуск» или «▶»':'<span>Шаг '+(i+1)+' из '+steps.length+'</span>'+esc(p.ac[steps[i][0]])+' → '+esc(p.ac[steps[i][1]])+': '+esc(steps[i][2]);
     const dot=view.querySelector('.dot');if(!dot||!geo)return;cancelAnimationFrame(raf);if(stopA){stopA();stopA=null}
     if(i<0){dot.setAttribute('cx',-20);lightNode(-1,'lit');lightNode(-1,'src');return}
-    const g=geo[i],pth=view.querySelectorAll('.msg')[i].querySelector('.arc');
+    const g=geo[i],pth=view.querySelector('.msg[data-k="'+i+'"] .arc');
     lightNode(g.a,'src');lightNode(-1,'lit');
     const fin=()=>{const L=pth.getTotalLength(),pt=pth.getPointAtLength(L);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);lightNode(g.b,'lit')};
     if(!move||RM){fin();return}
@@ -1016,7 +1103,7 @@ function refreshHome(){
   $('prog').innerHTML='<div class="ph2"><b>Твой прогресс</b><span>'+(P.length-cnt[1]-cnt[2]-cnt[3]-cnt[4])+' из '+P.length+' ещё не открывал</span></div>'+CORE.ladder(cnt.slice(1),['Слышал','Пробовал','Применил','Объясню'],'#3d5a99');
 }
 const isQh=h=>h==='quiz'||h.startsWith('case-');
-CORE.register({id:'sd',title:'Системный дизайн',color:'#3d5a99',home:'#sd',
+CORE.register({id:'sd',title:'Системный дизайн',color:'#3d5a99',home:'#sd',short:'Дизайн',
   about:'32 механики за инструментами: ход процесса, код-признаки, кейсы с перетаскиванием, угадай по коду.',
   lv:['Не открывал','Слышал','Пробовал','Применил','Объясню'],
   sub:[['Каталог','#sd',h=>h==='sd'||!!by[h]],['Кейсы','#quiz',isQh],['Угадай по коду','#guess',h=>h==='guess']],

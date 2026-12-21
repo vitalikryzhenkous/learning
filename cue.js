@@ -190,7 +190,7 @@ function drill(root){if(!Q)Q=pick();const {it,k,clue,opts,ans}=Q;build();
 
 function show(h){$('cue').hidden=false;const root=$('cuebody');if(h==='cue-drill'){drill(root);return 'Узнай по признаку'}sheet(root);return 'Признаки'}
 
-CORE.register({id:'cue',title:'Признаки',color:'#6b5b8c',home:'#cue',
+CORE.register({id:'cue',title:'Признаки',color:'#6b5b8c',home:'#cue',short:'Признаки',
   about:'Шпаргалка: как узнать паттерн или механику по задаче и по коду, принцип одной строкой, образ-якорь.',
   lv:['Не видел','Видел','Узнаю','Узнаю быстро','Объясню'],
   sub:[['Шпаргалка','#cue',h=>h==='cue'],['Узнай по признаку','#cue-drill',h=>h==='cue-drill']],
