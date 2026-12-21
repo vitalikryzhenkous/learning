@@ -72,6 +72,7 @@ const DICT={
  'Развитие':['Growth','Розвиток'],'Ещё':['More','Ще'],'Модули':['Modules','Модулі'],'Код':['Code','Код'],'Дизайн':['Design','Дизайн'],'Библиотека':['Library','Бібліотека'],'Настройка':['Setup','Налаштування'],
  'Системный дизайн':['System design','Системний дизайн'],'Языки':['Languages','Мови'],'Укулеле':['Ukulele','Укулеле'],
  'Задачи':['Problems','Задачі'],'Как проходить интервью':['How to interview','Як проходити інтервʼю'],'Каталог':['Catalog','Каталог'],'Кейсы':['Cases','Кейси'],'Угадай по коду':['Guess from code','Вгадай за кодом'],
+ 'Признаки':['Signs','Ознаки'],'Шпаргалка':['Cheat sheet','Шпаргалка'],'Узнай по признаку':['Spot the pattern','Впізнай за ознакою'],
  'Все колоды':['All decks','Усі колоди'],'Английский':['English','Англійська'],'Польский':['Polish','Польська'],'Путь':['Path','Шлях'],'Тюнер':['Tuner','Тюнер'],'Аккорды':['Chords','Акорди'],'Смена за минуту':['One-minute changes','Зміна за хвилину'],
  'Не начинал':['Not started','Не починав'],'Не открывал':['Not opened','Не відкривав'],'Слышал':['Heard','Чув'],'Пробовал':['Tried','Пробував'],'Применил':['Applied','Застосував'],'Объясню':['Can explain','Поясню'],'Решил':['Solved','Розвʼязав'],
  'Новое':['New','Нове'],'Видел':['Seen','Бачив'],'Учу':['Learning','Вчу'],'Помню':['Remember','Памʼятаю'],'Закреплено':['Solid','Закріплено'],'Знаю':['Know','Знаю'],'Играю':['Play','Граю'],'Ровно':['Steady','Рівно'],'Свободно':['Fluent','Вільно'],
@@ -176,7 +177,7 @@ const PLANNED=[
  {id:'adr',color:'#4a5a6a',n:{ru:'Архитектура своей системы',en:'Your own system\'s architecture',uk:'Архітектура своєї системи'},d:{ru:'ADR, схемы C4, решения и их цена на примере argo: аренда задач, land по классам, promote next→main.',en:'ADRs, C4 diagrams, decisions and their cost, using argo: task leases, land by class, promote next→main.',uk:'ADR, схеми C4, рішення та їхня ціна на прикладі argo: оренда задач, land за класами, promote next→main.'},proj:{ru:'ADR-журнал argo',en:'an argo ADR log',uk:'ADR-журнал argo'},mech:['lv','one','log']}
 ];
 const MECHN={lv:{ru:'ступени',en:'levels',uk:'щаблі'},srs:{ru:'повторение',en:'repetition',uk:'повторення'},one:{ru:'один шаг',en:'one step',uk:'один крок'},log:{ru:'журнал',en:'log',uk:'журнал'},voice:{ru:'голос',en:'voice',uk:'голос'},sound:{ru:'звук',en:'sound',uk:'звук'}};
-const INST={lc:['lv','one','log'],sd:['lv','one','log'],lang:['lv','srs','voice','one','log'],uke:['lv','sound','one','log']};
+const INST={lc:['lv','one','log'],sd:['lv','one','log'],lang:['lv','srs','voice','one','log'],uke:['lv','sound','one','log'],cue:['lv','srs','one','log']};
 let libTab='all';
 function library(){const root=$('hubbody');const hb=new Set(S.hobbies),gm=new Set(S.goals.map(g=>g.mod));
   const rec=id=>hb.has(id)||gm.has(id);

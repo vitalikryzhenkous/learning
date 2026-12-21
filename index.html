@@ -596,6 +596,49 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--rule);border-rad
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lst[data-k="1"]{--a:50%}:root:not([data-theme=light]) .lst[data-k="2"]{--a:66%}:root:not([data-theme=light]) .lst[data-k="3"]{--a:82%}:root:not([data-theme=light]) .hc[data-k="1"]{--a:28%}:root:not([data-theme=light]) .hc[data-k="2"]{--a:38%}}
 :root[data-theme=dark] .lst[data-k="1"]{--a:50%}:root[data-theme=dark] .lst[data-k="2"]{--a:66%}:root[data-theme=dark] .lst[data-k="3"]{--a:82%}:root[data-theme=dark] .hc[data-k="1"]{--a:28%}:root[data-theme=dark] .hc[data-k="2"]{--a:38%}
 
+/* Признаки (cue.js) */
+.cuetop{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin:8px 0 18px}
+.cuetop h1{margin:0 0 6px}.cuelead{margin:0;color:var(--mut);max-width:60ch}
+.cuego{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+.cuego2{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+.cuebar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:18px}
+.cuef{display:flex;flex-wrap:wrap;gap:6px}
+.cuef button{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--rule);background:var(--pan);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.cuef button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cuetog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);min-height:38px;cursor:pointer}
+.cuetog input{width:20px;height:20px;accent-color:var(--ink)}
+.cuetree{background:var(--pan);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.cuetree h2{font-size:17px;margin:0 0 10px}
+.cuetree ol{margin:0;padding-left:22px;display:grid;gap:7px}
+.cuetree li{line-height:1.4}.cuetree li span{margin-right:6px}
+.cuetree li b{white-space:nowrap;color:#2e7d6b}.cuetree li b::before{content:"→ ";color:var(--mut);font-weight:400}
+.cuetree small{display:block;color:var(--mut);font-size:13px}
+.cuegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.cue{background:var(--pan);border-radius:14px;padding:14px 16px 12px;border-left:5px solid var(--lc);min-width:0}
+.cue header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.cueh{min-width:0}.cuen{display:block;font-size:17px}.cueen{display:block;font-size:12.5px;color:var(--mut)}
+.cuek{flex:none;max-width:45%;text-align:right;font-size:12.5px;font-weight:600;color:var(--lc);line-height:1.3}
+.cuelab{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.cuehear{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.cuehear .cuelab{width:100%;margin:0}
+.cuehear q{font-size:13.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:2px 8px;quotes:"«" "»"}
+.cuepr{margin:0 0 6px;font-weight:600;line-height:1.4}
+.cuehid{filter:blur(6px);user-select:none;cursor:pointer}
+.cue details{font-size:14.5px}.cue summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}
+.cue details>*:not(summary){margin:8px 0 0}
+.cuecode{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.cuecode code{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--code);color:var(--codeink);padding:2px 7px;border-radius:6px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.cueref{display:inline-block;margin-top:10px;color:var(--ink);font-weight:600}
+.cuestat{color:var(--mut);margin:0 0 12px}
+.cueq{background:var(--pan);border-left:5px solid var(--lc);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.cueq p{margin:0;font-size:19px;line-height:1.45;overflow-wrap:anywhere}
+.cueq p.cuemono{font:16px/1.5 ui-monospace,Menlo,monospace}
+.cueopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.cueopt{min-height:52px;border-radius:12px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:8px 12px;text-align:left}
+.cueopt:not([disabled]):hover{border-color:var(--ink)}
+.cueopt.ok{border-color:var(--O);background:color-mix(in srgb,var(--O) 14%,var(--bg))}
+.cueopt.bad{border-color:var(--A);background:color-mix(in srgb,var(--A) 12%,var(--bg))}
+.cueopt[disabled]{cursor:default}
+.cueres{margin-top:16px}.cueres p{margin:8px 0}.cueyes{color:var(--O)}.cueno{color:var(--A)}
 
 /* ---------- телефон: нижняя панель, лист «Ещё», плотная главная ---------- */
 .cnav .ls,.cnav svg,.cmb,.cmore,.hcmore{display:none}
@@ -694,6 +737,7 @@ html.morev{overflow:hidden}
 <section id="lc" hidden><div class="band"><div class="wrap" id="lcbody"></div></div></section>
 <section id="lang" hidden><div class="band"><div class="wrap" id="lbody"></div></div></section>
 <section id="uke" hidden><div class="band"><div class="wrap" id="ukebody"></div></div></section>
+<section id="cue" hidden><div class="band"><div class="wrap" id="cuebody"></div></div></section>
 </main>
 <footer class="band foot"><div class="wrap">Ядро и модули: каждый модуль — отдельный файл, прогресс хранится в этом браузере. Механики: инструменты указаны на декабрь 2026, механика и связи остаются; структура карточки как на refactoring.guru. Языки: интервальное повторение по мотивам FSRS, тренировка звуков на слух разными голосами (HVPT). Укулеле: строй GCEA, синтез струны в браузере, упражнение «смена за минуту» по методике JustinGuitar.</div></footer>
 
@@ -1080,6 +1124,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#lines',P.map(p=>({'Лин
 <script src="decks/pl-a1a2.js"></script>
 <script src="lang.js"></script>
 <script src="uke.js"></script>
+<script src="cue.js"></script>
 <script>CORE.start()</script>
 </body>
 </html>
