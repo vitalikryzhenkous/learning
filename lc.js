@@ -253,7 +253,7 @@ function sayV(k,v){const s=ks(k.id);
   $('lsay').addEventListener('change',e=>{mark(k.id,'say',e.target.checked?1:0);const L=lv(k.id);
     $('lsf').innerHTML=e.target.checked?'<div class="pfb '+(L===4?'good':'bad')+'">'+(L===4?'Ступень «Объясню»: задача решена, сложность названа, объяснение готово.':'Чтобы дойти до «Объясню», нужны ещё '+[!s.pass&&'пройденные тесты',!s.cx&&'верная сложность'].filter(Boolean).join(' и ')+'.')+'</div>':''})}
 
-CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',
+CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',short:'Код',
   about:'Задачи интервью по паттернам: уточнить, найти идею, написать код с тестами, оценить сложность, объяснить.',
   lv:LVN,
   sub:[['Задачи','#lc',h=>h==='lc'||(h.startsWith('lc-')&&h!=='lc-how')],['Как проходить интервью','#lc-how',h=>h==='lc-how']],
