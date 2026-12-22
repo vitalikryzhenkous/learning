@@ -34,7 +34,7 @@ tells:['Цикл с лимитом шагов вокруг вызова моде
 use:['Шаги заранее неизвестны','Задача исследовательская: код, поиск, отладка'],
 no:['Процесс известен и стабилен: проще граф или обычный код','Нужна строгая предсказуемость и аудит каждого шага'],
 pl:['Гибкость','Минимум кода'],mi:['Может зациклиться','Сложно предсказать стоимость','Контекст растёт с каждым шагом'],
-t:['Claude Agent SDK','OpenAI Agents SDK','LangGraph create_react_agent','smolagents'],
+t:['Claude Agent SDK','OpenAI Agents SDK','LangChain create_agent','smolagents'],
 here:'Каждая сессия Claude Code на hermes и atlas работает именно так.',
 r:[['tool-protocol','инструменты подключаются через'],['state-graph','следующий шаг: явный граф'],['guardrails','ставят вокруг цикла'],['evals','проверяют траектории']]},
 
@@ -114,7 +114,7 @@ tells:['Отдельные агенты с узким брифом и своим
 use:['Независимые части можно делать параллельно','Нужно изолировать шумный поиск или ревью'],
 no:['Задача маленькая: накладные расходы на брифы','Части сильно зависят друг от друга'],
 pl:['Чистый контекст','Параллельность','Специализация'],mi:['Теряется деталь при передаче','Дороже по токенам'],
-t:['Claude Code subagents','LangGraph supervisor','CrewAI','AutoGen'],
+t:['Claude Code subagents','LangGraph supervisor','CrewAI','Microsoft Agent Framework','Раньше: AutoGen'],
 here:'Роли argo (engineer, reviewer, starpom) и воркеры flow.',
 r:[['progressive-context','вместе экономят контекст'],['a2a','следующий шаг: агенты как сервисы'],['planner-executor','родственный паттерн']]},
 
@@ -390,9 +390,9 @@ pr:'Каждый агент и каждый инструмент интегри�
 so:'Один протокол: сервер описывает инструменты и ресурсы, любой клиент их вызывает.',
 ac:['Модель','Клиент MCP','Сервер MCP','Узлы'],
 sq:[[1,2,'tools/list'],[2,1,'node_status: схема'],[0,1,'вызвать node_status'],[1,2,'tools/call'],[2,3,'запрос к узлу'],[3,2,'статус'],[2,1,'результат'],[1,0,'в контекст']],
-lang:'python',code:String.raw`from mcp.server.fastmcp import FastMCP
+lang:'python',code:String.raw`from mcp.server import MCPServer      # SDK 2; в SDK 1 было FastMCP
 
-mcp = FastMCP("talos")
+mcp = MCPServer("talos")
 
 @mcp.tool()
 def node_status(node: str) -> dict:
@@ -401,8 +401,8 @@ def node_status(node: str) -> dict:
 
 if __name__ == "__main__":
     mcp.run()          # транспорт stdio`,
-hl:['FastMCP','@mcp.tool()','"""','mcp.run()'],
-tells:['Сервер объявляет инструменты с описанием и схемой аргументов','Транспорт stdio или HTTP','Клиент сначала получает список инструментов'],
+hl:['MCPServer','@mcp.tool()','"""','mcp.run()'],
+tells:['Сервер объявляет инструменты с описанием и схемой аргументов','Транспорт stdio или HTTP','Клиент сначала получает список инструментов','С версии 2026-07-28 нет сессий и рукопожатия: каждый запрос сам несёт версию протокола'],
 use:['Инструмент нужен нескольким агентам или клиентам'],
 no:['Одна функция в одном скрипте: хватит обычного tool calling'],
 pl:['Переиспользование','Экосистема'],mi:['Ещё один процесс','Права нужно ограничивать'],
@@ -416,18 +416,21 @@ an:'Визитка специалиста и заказ через его при
 pr:'Агенты разных команд и платформ не могут договориться.',
 so:'Каждый агент публикует карточку возможностей и принимает задачи по общему протоколу.',
 ac:['Клиент','Agent Card','Агент'],
-sq:[[0,1,'GET agent-card.json'],[1,0,'навык: status'],[0,2,'message/send'],[2,0,'task: working'],[2,0,'artifact: JSON'],[2,0,'task: completed']],
+sq:[[0,1,'GET agent-card.json'],[1,0,'навык: status'],[0,2,'SendMessage'],[2,0,'TASK_STATE_WORKING'],[2,0,'artifact: JSON'],[2,0,'TASK_STATE_COMPLETED']],
 lang:'json',code:String.raw`{
   "name": "talos@atlas",
-  "url": "https://atlas.example.ts.net:8446/a2a",
-  "version": "1.0",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    { "url": "https://atlas.example.ts.net:8446/a2a",
+      "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }
+  ],
   "skills": [
     { "id": "status", "description": "Состояние узла: юниты, диск, инструменты" }
   ],
   "capabilities": { "streaming": false }
 }`,
-hl:['"skills"','"url"','"capabilities"'],
-tells:['Файл agent-card.json по известному адресу','Задачи со статусами working и completed','Результат приходит как артефакт'],
+hl:['"skills"','"supportedInterfaces"','"capabilities"'],
+tells:['Файл agent-card.json по известному адресу','Задачи со статусами TASK_STATE_WORKING и TASK_STATE_COMPLETED','Результат приходит как артефакт'],
 use:['Агенты в разных процессах, узлах или компаниях'],
 no:['Все агенты в одном процессе: хватит субагентов'],
 pl:['Совместимость','Агент как чёрный ящик'],mi:['Сетевая сложность','Молодой стандарт'],
@@ -479,7 +482,7 @@ tells:['Обёртки span вокруг вызовов модели и инст
 use:['Любая фоновая работа LLM без человека'],
 no:['Разовые эксперименты в ноутбуке'],
 pl:['Отладка','Контроль стоимости'],mi:['Персональные данные в логах','Объём'],
-t:['Langfuse','LangSmith','Arize Phoenix','OpenTelemetry GenAI','Helicone'],
+t:['Langfuse','LangSmith','Arize Phoenix','OpenTelemetry GenAI','Helicone (только поддержка)'],
 here:'tick.jsonl flow и журнал argo — простая трассировка.',
 r:[['evals','источник дел'],['gateway','шлюз пишет трейсы централизованно']]},
 
@@ -494,7 +497,7 @@ lang:'yaml',code:String.raw`model_list:
   - model_name: fast
     litellm_params: { model: ollama/qwen3:8b, api_base: http://atlas:11434 }
   - model_name: smart
-    litellm_params: { model: anthropic/claude-sonnet-5-5 }
+    litellm_params: { model: anthropic/claude-sonnet-5-6 }
 router_settings:
   fallbacks: [{ fast: [smart] }]
   num_retries: 2
@@ -528,7 +531,7 @@ tells:['Эмбеддинг запроса до вызова модели','По�
 use:['Много повторяющихся вопросов','FAQ, поддержка'],
 no:['Ответ зависит от свежих данных или пользователя'],
 pl:['Дешевле и быстрее'],mi:['Риск отдать чужой или неверный ответ','Подбор порога'],
-t:['GPTCache','Redis vector','кэш LiteLLM'],
+t:['Redis vector','кэш LiteLLM','Раньше: GPTCache'],
 r:[['cache-aside','та же идея, ключ по смыслу'],['gateway','живёт в шлюзе']]},
 
 {id:'prompt-versioning',l:'O',n:'Промпты как код',s:'Промпты как код',en:'Prompt versioning',

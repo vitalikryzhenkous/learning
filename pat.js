@@ -372,12 +372,14 @@ function pickQ(mode){const now=Date.now();
   const keys=mode==='a'?P.flatMap(p=>lifeKeys(p)):P.map(p=>'r:'+p.id);
   const due=keys.filter(k=>S.c[k]&&S.c[k].due<=now),fresh=keys.filter(k=>!S.c[k]);
   const pool=due.length?due:fresh.length?fresh:keys;return pool[Math.floor(Math.random()*pool.length)]}
+// среди трёх неверных ответов всегда есть сосед, с которым паттерн путают (поле vs)
+function others(p){const near=by[p.vs[0]];return [near].concat(shuf(P.filter(x=>x!==p&&x!==near)).slice(0,2))}
 function drill(root){kill();const mode=S.mode==='b'?'b':'a';const key=pickQ(mode);
   let p,l,opts,ans;
   if(mode==='a'){const [pid,k]=key.split(':');p=by[pid];l=p.life[+k];
-    opts=shuf([p].concat(shuf(P.filter(x=>x!==p)).slice(0,3)));ans=p.id}
-  else{p=by[key.slice(2)];const others=shuf(P.filter(x=>x!==p)).slice(0,3).map(x=>({p:x,l:x.life[Math.floor(Math.random()*x.life.length)],k:0}));
-    const mineK=Math.floor(Math.random()*p.life.length);l=p.life[mineK];opts=shuf([{p,l}].concat(others));ans=p.id}
+    opts=shuf([p].concat(others(p)));ans=p.id}
+  else{p=by[key.slice(2)];const oth=others(p).map(x=>({p:x,l:x.life[Math.floor(Math.random()*x.life.length)],k:0}));
+    const mineK=Math.floor(Math.random()*p.life.length);l=p.life[mineK];opts=shuf([{p,l}].concat(oth));ans=p.id}
   const done=Object.keys(S.c).length,total=P.length+P.reduce((a,p)=>a+p.life.length,0);
   root.innerHTML='<p class="pback"><a href="#pat">← Все паттерны</a></p><div class="cuetop"><div><h1>Узнай по сцене</h1><p class="cuelead">Сцена из жизни, четыре паттерна. Найди, какой принцип там работает. Ошибки нормальны: после ответа покажу, что чему соответствует.</p></div>'+
    '<div class="cuef" role="tablist"><button type="button" role="tab" data-m="a" aria-selected="'+(mode==='a')+'">Сцена → паттерн</button><button type="button" role="tab" data-m="b" aria-selected="'+(mode==='b')+'">Паттерн → сцена</button></div></div>'+
