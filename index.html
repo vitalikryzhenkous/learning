@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="pat.css">
 <link rel="stylesheet" href="fwd.css">
 <link rel="stylesheet" href="aiv.css">
+<link rel="stylesheet" href="mgr.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -764,6 +765,7 @@ html.morev{overflow:hidden}
 <section id="fwd" hidden><div class="band"><div class="wrap" id="fwdbody"></div></div></section>
 <section id="cue" hidden><div class="band"><div class="wrap" id="cuebody"></div></div></section>
 <section id="aiv" hidden><div class="band"><div class="wrap" id="aivbody"></div></div></section>
+<section id="mgr" hidden><div class="band"><div class="wrap" id="mgrbody"></div></div></section>
 <section id="pat" hidden><div class="band"><div class="wrap" id="patbody"></div></div></section>
 </main>
 <footer class="band foot"><div class="wrap">Ядро и модули: каждый модуль — отдельный файл, прогресс хранится в этом браузере. Механики: инструменты указаны на декабрь 2026, механика и связи остаются; структура карточки как на refactoring.guru. Языки: интервальное повторение по мотивам FSRS, тренировка звуков на слух разными голосами (HVPT). Укулеле: строй GCEA, синтез струны в браузере, упражнение «смена за минуту» по методике JustinGuitar.</div></footer>
@@ -1161,6 +1163,10 @@ addEventListener('claude:export',e=>e.detail.setRows('#lines',P.map(p=>({'Лин
 <script src="cue.js"></script>
 <script src="pat.js"></script>
 <script src="aiv.js"></script>
+<script src="mgr-data.js"></script>
+<script src="mgr-sims.js"></script>
+<script src="mgr-coe.js"></script>
+<script src="mgr.js"></script>
 <script>CORE.start()</script>
 </body>
 </html>
