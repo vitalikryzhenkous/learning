@@ -152,22 +152,26 @@ const K=[
  talk:['Требование O(1) на обе операции подсказывает: хеш-таблица плюс порядок.','На собеседовании назову классику — Map + двусвязный список — и скажу, что Map в JS уже хранит порядок.','Так устроен кэш ответов в LLM-шлюзе: свежие запросы в памяти, старые вытесняются.']}
 ];
 const by={};K.forEach(k=>by[k.id]=k);
+// Задачи другого набора (ai-lc.js): свои паттерны, свой список. track отделяет их от классических.
+function add(pats,list){Object.keys(pats).forEach(p=>PATS[p]=Object.assign({track:'ai'},pats[p]));list.forEach(k=>{k.track='ai';K.push(k);by[k.id]=k})}
+const trk=k=>k.track||'';
+const homeOf=k=>trk(k)==='ai'?'#lc-ai':'#lc';
 
 // ---------- запуск тестов ----------
-function runner(d){const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+async function runner(d){const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const norms={groups:v=>Array.isArray(v)?v.map(g=>Array.isArray(g)?[...g].sort():g).sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:1):v,sort:v=>Array.isArray(v)?[...v].sort((a,b)=>a-b):v};
   let F;try{F=new Function(d.code+'\n;return typeof '+d.fn+'!=="undefined"?'+d.fn+':undefined;')()}catch(e){return {err:'Ошибка в коде: '+e.message}}
   if(typeof F!=='function')return {err:'Не нашёл '+(d.mode==='cls'?'класс ':'функцию ')+d.fn+'. Проверь имя.'};
-  const N=norms[d.norm]||(v=>v);const out=[];
+  const N=norms[d.norm]||(v=>v);const out=[];const H=d.h?new Function('return '+d.h)():null;
   for(const [args,exp] of d.tests){let got,er=null;
-    try{const a=JSON.parse(JSON.stringify(args));if(d.mode==='cls'){const o=new F(a[0]);got=a[1].map(([m,...x])=>{const r=o[m](...x);return r===undefined?null:r})}else got=F(...a);if(got===undefined)got=null}catch(e){er=e.message}
+    try{const a=JSON.parse(JSON.stringify(args));if(H)got=await H(F,a);else if(d.mode==='cls'){const o=new F(a[0]);got=a[1].map(([m,...x])=>{const r=o[m](...x);return r===undefined?null:r})}else got=await F(...a);if(got===undefined)got=null}catch(e){er=e.message}
     out.push({args,exp,got,er,ok:!er&&eq(N(got),N(exp))})}
   return {out}}
-function run(k,code){return new Promise(res=>{const d={code,fn:k.fn,mode:k.mode||'fn',tests:k.tests,norm:k.norm||''};
+function run(k,code){return new Promise(res=>{const d={code,fn:k.fn,mode:k.mode||'fn',tests:k.tests,norm:k.norm||'',h:k.h||''};
   let w=null,done=false;const fin=r=>{if(done)return;done=true;clearTimeout(to);try{w&&w.terminate()}catch(e){}res(r)};
-  const local=()=>{try{fin(runner(d))}catch(e){fin({err:e.message})}};
+  const local=()=>{runner(d).then(fin,e=>fin({err:e.message}))};
   const to=setTimeout(()=>fin({err:'Код работает дольше 3 секунд — похоже на бесконечный цикл. Проверь условие выхода.'}),3000);
-  try{const url=URL.createObjectURL(new Blob(['const runner='+runner.toString()+';onmessage=e=>postMessage(runner(e.data));'],{type:'text/javascript'}));
+  try{const url=URL.createObjectURL(new Blob(['const runner='+runner.toString()+';onmessage=async e=>{try{postMessage(await runner(e.data))}catch(x){postMessage({err:x.message})}};'],{type:'text/javascript'}));
     w=new Worker(url);w.onmessage=e=>fin(e.data);w.onerror=e=>{e.preventDefault&&e.preventDefault();w=null;local()};w.postMessage(d)}catch(e){w=null;local()}})}
 
 // ---------- уровни ----------
@@ -183,11 +187,13 @@ const STEPS=[['ask','Уточни'],['idea','Идея'],['code','Код'],['cx',
 let root=null;
 function show(h){root=$('lcbody');$('lc').hidden=false;
   if(h==='lc-how'){how();return 'Как проходить интервью'}
+  if(h==='lc-ai'){home('ai');return 'Задачи для AI-ролей'}
   const k=by[h.slice(3)];if(k){kata(k,0);return k.n}
-  home();return 'Live coding'}
+  home('');return 'Live coding'}
 function lane(cur,done){return '<ol class="lane2">'+STEPS.map(([k,t],i)=>'<li class="'+(i===cur?'on ':'')+(done&&done[k]?'ok':'')+'" data-i="'+i+'"><button type="button"><b>'+(done&&done[k]?'✓':i+1)+'</b>'+t+'</button></li>').join('')+'</ol>'}
-function home(){const groups={};K.forEach(k=>(groups[k.pat]=groups[k.pat]||[]).push(k));
-  root.innerHTML='<h1>Live coding</h1><p class="lead">Задачи с интервью, сгруппированные по паттернам. Важен не только код: интервьюер слушает, как ты уточняешь условие, ищешь идею, оцениваешь сложность и объясняешь решение. Поэтому у каждой задачи пять шагов.</p>'+
+function home(t){const ai=t==='ai',groups={};K.filter(k=>trk(k)===t).forEach(k=>(groups[k.pat]=groups[k.pat]||[]).push(k));
+  root.innerHTML=(ai?'<h1>Live coding для AI-ролей</h1><p class="lead">На Applied AI, Agentic AI и GenAI чаще просят собрать рабочий кусок системы: цикл агента, повтор запроса, разбор потока. Модель в задачах заменена заглушкой, поэтому тесты всегда дают один и тот же результат.</p>':
+  '<h1>Live coding</h1><p class="lead">Задачи с интервью, сгруппированные по паттернам. Важен не только код: интервьюер слушает, как ты уточняешь условие, ищешь идею, оцениваешь сложность и объясняешь решение. Поэтому у каждой задачи пять шагов.</p>')+
   '<div class="box" style="margin-bottom:18px"><h3>Ход интервью</h3>'+lane(-1)+'<p class="anal"><a href="#lc-how">Что говорить на каждом шаге →</a> · Код пишешь на JavaScript и запускаешь тесты прямо здесь, решение на Python — для сравнения.</p></div><div class="lcg">'+
   Object.entries(groups).map(([p,ks])=>'<div class="lcp'+(ks.length>1?' w2':'')+'"><div class="lch"><h2>'+esc(PATS[p].n)+'</h2><p class="anal">Признак: '+esc(PATS[p].sig)+'</p></div><div class="grid">'+ks.map(k=>{const v=lv(k.id);return '<a class="card" href="#lc-'+k.id+'" style="--c:#2e7d6b"><b>'+esc(k.n)+'</b><div class="en">'+esc(k.lvl)+'</div><p>'+esc(k.task)+'</p><div class="lvl" data-lv="'+v+'" style="--lc:#2e7d6b"><span class="sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>'+(v?LVN[v]:'ещё не пробовал')+'</span></div></a>'}).join('')+'</div></div>').join('')+'</div>'}
 function how(){root.innerHTML='<a class="back" href="#lc">← Задачи</a><h1>Как проходить live coding</h1><p class="lead">Интервьюер оценивает четыре вещи: понимание задачи, ход мысли, рабочий код и общение. Молчаливое правильное решение часто оценивают ниже, чем проговорённое почти правильное.</p>'+
@@ -202,7 +208,7 @@ function how(){root.innerHTML='<a class="back" href="#lc">← Задачи</a><h
 
 function kata(k,step){if(!S.k[k.id]?.seen)mark(k.id,'seen');const s=ks(k.id);
   const done={ask:s.ask,idea:s.pat,code:s.pass,cx:s.cx,say:s.say||CORE.tell.told('lc',k.id)};
-  root.innerHTML='<a class="back" href="#lc">← Задачи</a><div class="dh" style="--c:#2e7d6b"><span class="pill">'+esc(PATS[k.pat].n)+' · '+esc(k.lvl)+'</span><h1>'+esc(k.n)+'</h1><p class="gist">'+esc(k.task)+'</p><div class="exs">'+k.ex.map(e=>'<code>'+esc(e)+'</code>').join('')+'</div></div>'+
+  root.innerHTML='<a class="back" href="'+homeOf(k)+'">← Задачи</a><div class="dh" style="--c:#2e7d6b"><span class="pill">'+esc(PATS[k.pat].n)+' · '+esc(k.lvl)+'</span><h1>'+esc(k.n)+'</h1><p class="gist">'+esc(k.task)+'</p><div class="exs">'+k.ex.map(e=>'<code>'+esc(e)+'</code>').join('')+'</div>'+(k.src?'<p class="anal ksrc">Где спрашивают: '+esc(k.src)+'</p>':'')+'</div>'+
   '<div id="lcoach"></div>'+lane(step,done)+'<div id="lstep" class="prac" style="--c:#2e7d6b"></div>';
   root.querySelectorAll('.lane2 li').forEach(li=>li.querySelector('button').addEventListener('click',()=>kata(k,+li.dataset.i)));
   if(window.LCCOACH)LCCOACH.mount($('lcoach'),k,step===0&&!s.pass);
@@ -214,7 +220,7 @@ function askV(k,v,go){v.innerHTML='<h3>Какие вопросы задать и
   k.ask.map(([q,a],i)=>'<div class="sit"><p><b>'+esc(q)+'</b></p><button type="button" class="pillb" data-a="'+i+'">Ответ интервьюера</button><p class="why" hidden id="la'+i+'">'+esc(a)+'</p></div>').join('')+nextBtn('Условие понятно');
   v.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{$('la'+b.dataset.a).hidden=false;b.remove()}));
   wireNext(v,()=>{mark(k.id,'ask');go()})}
-function ideaV(k,v,go){const s=ks(k.id);const opts=shuf([k.pat,...shuf(Object.keys(PATS).filter(p=>p!==k.pat)).slice(0,3)]);
+function ideaV(k,v,go){const s=ks(k.id);const opts=shuf([k.pat,...shuf(Object.keys(PATS).filter(p=>p!==k.pat&&(PATS[p].track||'')===trk(k))).slice(0,3)]);
   v.innerHTML='<h3>Какой паттерн подходит?</h3><p class="anal">Назови сначала наивное решение и его сложность, потом выбери идею получше.</p><div class="opts">'+opts.map(p=>'<button type="button" class="opt" data-p="'+p+'">'+esc(PATS[p].n)+'</button>').join('')+'</div><div id="lif"></div>'+
   '<h3 style="margin-top:16px">Подсказки</h3><div id="lhints">'+k.hints.map((h,i)=>'<div class="hint1" '+(i?'hidden':'')+' data-h="'+i+'"><button type="button" class="pillb">Подсказка '+(i+1)+'</button><p hidden>'+esc(h)+'</p></div>').join('')+'</div>'+nextBtn('К коду');
   v.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(v.querySelector('.opt.right'))return;const ok=b.dataset.p===k.pat;
@@ -252,17 +258,17 @@ function cxV(k,v,go){const to=k.topts||[...new Set([k.t,...T.filter(x=>x!==k.t)]
 function sayV(k,v){const s=ks(k.id);
   v.innerHTML='<h3>Объясни решение вслух за две минуты</h3><p class="anal">Скажи это своими словами, лучше вслух, даже если рядом никого. Опорные пункты:</p><ol class="talk">'+k.talk.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+
   (s.pass&&s.cx?CORE.tell.html('lc',k.id,!!s.say):'<div class="pfb bad">Чтобы дойти до «Объясню», нужны ещё '+[!s.pass&&'пройденные тесты',!s.cx&&'верная сложность'].filter(Boolean).join(' и ')+'.</div>')+
-  '<div class="pn">'+(K.indexOf(k)>0?'<a href="#lc-'+K[K.indexOf(k)-1].id+'">← '+esc(K[K.indexOf(k)-1].n)+'</a>':'<span></span>')+(K[K.indexOf(k)+1]?'<a href="#lc-'+K[K.indexOf(k)+1].id+'">'+esc(K[K.indexOf(k)+1].n)+' →</a>':'')+'</div>';}
+  (()=>{const Q=K.filter(x=>trk(x)===trk(k)),i=Q.indexOf(k),a=Q[i-1],b=Q[i+1];return '<div class="pn">'+(a?'<a href="#lc-'+a.id+'">← '+esc(a.n)+'</a>':'<span></span>')+(b?'<a href="#lc-'+b.id+'">'+esc(b.n)+' →</a>':'')+'</div>'})();}
 
 CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',short:'Код',
   about:'Задачи интервью по паттернам: уточнить, найти идею, написать код с тестами, оценить сложность, объяснить.',
   lv:LVN,
-  sub:[['Задачи','#lc',h=>h==='lc'||(h.startsWith('lc-')&&h!=='lc-how')],['Как проходить интервью','#lc-how',h=>h==='lc-how']],
-  match:h=>h==='lc'||h==='lc-how'||(h.startsWith('lc-')&&!!by[h.slice(3)]),
+  sub:[['Задачи','#lc',h=>h==='lc'||(!!by[h.slice(3)]&&!trk(by[h.slice(3)]))],['Для AI-ролей','#lc-ai',h=>h==='lc-ai'||trk(by[h.slice(3)]||{})==='ai'],['Как проходить интервью','#lc-how',h=>h==='lc-how']],
+  match:h=>h==='lc'||h==='lc-how'||h==='lc-ai'||(h.startsWith('lc-')&&!!by[h.slice(3)]),
   show, hide:()=>{},
   skills:()=>K.map(k=>({id:k.id,n:k.n,g:PATS[k.pat].n,lv:lv(k.id)})),
   next:()=>{const k=K.find(k=>lv(k.id)>0&&lv(k.id)<3)||K.find(k=>lv(k.id)<3)||K.find(k=>lv(k.id)<4&&!CORE.tell.has('lc',k.id));
     return k?{t:{ru:'Задача «'+k.n+'»',en:'Problem '+k.fn,uk:'Задача '+k.fn},why:{ru:'Паттерн «'+PATS[k.pat].n+'». Пять шагов, как на интервью: уточни, идея, код, сложность, объясни.',en:'Five steps, like an interview: clarify, idea, code, complexity, explain.',uk:'Пʼять кроків, як на інтервʼю: уточни, ідея, код, складність, поясни.'},href:'#lc-'+k.id}:null}
 });
-window.LCK=K;
+window.LCK=K;window.LCADD=add;window.LCLV=lv;
 })();

@@ -181,5 +181,5 @@ function mount(el,k,open){const c=C[k.id];if(!el||!c){if(el)el.innerHTML='';retu
   el.querySelector('.coach').addEventListener('toggle',e=>{if(!e.target.open)stop()});
   show();
   const obs=new MutationObserver(()=>{if(!el.isConnected){stop();obs.disconnect()}});obs.observe(document.body,{childList:true,subtree:true})}
-window.LCCOACH={mount,has:id=>!!C[id]};
+window.LCCOACH={mount,has:id=>!!C[id],add:(o,go)=>{Object.assign(C,o);Object.assign(GO,go||{})}};
 })();

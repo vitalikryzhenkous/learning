@@ -71,6 +71,8 @@ const LANGS=[['ru','RU','Русский'],['en','EN','English'],['uk','UK','Ук
 const DICT={
  'Вперёд':['Forward','Вперед'],'Сдвиг':['The shift','Зсув'],'Что остаётся':['What remains','Що лишається'],'Навыки':['Skills','Навички'],'Тренировка':['Practice','Тренування'],'Попытка':['Attempt','Спроба'],'Принцип':['Principle','Принцип'],'Граница':['Boundary','Межа'],
  'Что изменил ИИ и как теперь учиться: своя попытка до ответа, цена решения, пересказ через два дня.':['What AI changed and how to learn now: your own attempt before the answer, the cost of a solution, a retelling two days later.','Що змінив ШІ і як тепер вчитися: власна спроба до відповіді, ціна рішення, переказ за два дні.'],
+ 'AI-интервью':['AI interview','AI-інтервʼю'],'AI':['AI','AI'],'Этапы':['Stages','Етапи'],'Вопросы вслух':['Questions aloud','Питання вголос'],'Для AI-ролей':['For AI roles','Для AI-ролей'],
+ 'Applied AI, Agentic AI, GenAI: этапы отбора, задачи на код, кейсы с разбором и вопросы вслух.':['Applied AI, Agentic AI, GenAI: hiring stages, coding tasks, worked cases and questions aloud.','Applied AI, Agentic AI, GenAI: етапи відбору, задачі на код, кейси з розбором і питання вголос.'],
  'Развитие':['Growth','Розвиток'],'Ещё':['More','Ще'],'Паттерны из жизни':['Patterns from life','Патерни з життя'],'Паттерны':['Patterns','Патерни'],'Модули':['Modules','Модулі'],'Код':['Code','Код'],'Дизайн':['Design','Дизайн'],'Библиотека':['Library','Бібліотека'],'Настройка':['Setup','Налаштування'],
  'Системный дизайн':['System design','Системний дизайн'],'Языки':['Languages','Мови'],'Укулеле':['Ukulele','Укулеле'],
  'Задачи':['Problems','Задачі'],'Как проходить интервью':['How to interview','Як проходити інтервʼю'],'Каталог':['Catalog','Каталог'],'Кейсы':['Cases','Кейси'],'Угадай по коду':['Guess from code','Вгадай за кодом'],
@@ -200,7 +202,7 @@ const PLANNED=[
  {id:'adr',color:'#4a5a6a',n:{ru:'Архитектура своей системы',en:'Your own system\'s architecture',uk:'Архітектура своєї системи'},d:{ru:'ADR, схемы C4, решения и их цена на примере argo: аренда задач, land по классам, promote next→main.',en:'ADRs, C4 diagrams, decisions and their cost, using argo: task leases, land by class, promote next→main.',uk:'ADR, схеми C4, рішення та їхня ціна на прикладі argo: оренда задач, land за класами, promote next→main.'},proj:{ru:'ADR-журнал argo',en:'an argo ADR log',uk:'ADR-журнал argo'},mech:['lv','one','log']}
 ];
 const MECHN={lv:{ru:'ступени',en:'levels',uk:'щаблі'},srs:{ru:'повторение',en:'repetition',uk:'повторення'},one:{ru:'один шаг',en:'one step',uk:'один крок'},log:{ru:'журнал',en:'log',uk:'журнал'},voice:{ru:'голос',en:'voice',uk:'голос'},sound:{ru:'звук',en:'sound',uk:'звук'}};
-const INST={fwd:['lv','one','log'],lc:['lv','one','log'],sd:['lv','one','log'],lang:['lv','srs','voice','one','log'],uke:['lv','sound','one','log'],cue:['lv','srs','one','log']};
+const INST={fwd:['lv','one','log'],lc:['lv','one','log'],sd:['lv','one','log'],lang:['lv','srs','voice','one','log'],uke:['lv','sound','one','log'],cue:['lv','srs','one','log'],aiv:['lv','srs','one','log']};
 let libTab='all';
 function library(){const root=$('hubbody');const hb=new Set(S.hobbies),gm=new Set(S.goals.map(g=>g.mod));
   const rec=id=>hb.has(id)||gm.has(id);
