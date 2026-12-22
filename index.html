@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="coach.css">
 <link rel="stylesheet" href="pat.css">
+<link rel="stylesheet" href="fwd.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -249,7 +250,7 @@ pre.code span.m{background:color-mix(in srgb,var(--c) 32%,transparent);box-shado
 .cnav a.on{background:var(--ink);color:var(--bg)}
 .csub{position:sticky;top:57px;z-index:4;background:color-mix(in srgb,var(--pan) 70%,var(--bg));border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
 .csub .wrap{display:flex;gap:4px;overflow-x:auto;min-height:46px;align-items:center}
-.csub a{text-decoration:none;font-size:15px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;color:var(--mut);min-height:36px;display:inline-flex;align-items:center}
+.csub a{flex:none;text-decoration:none;font-size:15px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;color:var(--mut);min-height:36px;display:inline-flex;align-items:center}
 .csub a.on{color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .ok0{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
 .htop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:22px}
@@ -759,12 +760,14 @@ html.morev{overflow:hidden}
 <section id="lc" hidden><div class="band"><div class="wrap" id="lcbody"></div></div></section>
 <section id="lang" hidden><div class="band"><div class="wrap" id="lbody"></div></div></section>
 <section id="uke" hidden><div class="band"><div class="wrap" id="ukebody"></div></div></section>
+<section id="fwd" hidden><div class="band"><div class="wrap" id="fwdbody"></div></div></section>
 <section id="cue" hidden><div class="band"><div class="wrap" id="cuebody"></div></div></section>
 <section id="pat" hidden><div class="band"><div class="wrap" id="patbody"></div></div></section>
 </main>
 <footer class="band foot"><div class="wrap">Ядро и модули: каждый модуль — отдельный файл, прогресс хранится в этом браузере. Механики: инструменты указаны на декабрь 2026, механика и связи остаются; структура карточки как на refactoring.guru. Языки: интервальное повторение по мотивам FSRS, тренировка звуков на слух разными голосами (HVPT). Укулеле: строй GCEA, синтез струны в браузере, упражнение «смена за минуту» по методике JustinGuitar.</div></footer>
 
 <script src="core.js"></script>
+<script src="fwd.js"></script>
 <script src="lc.js"></script>
 <script src="coach.js"></script>
 <script src="data.js"></script>
