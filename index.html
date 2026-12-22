@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="coach.css">
 <link rel="stylesheet" href="pat.css">
 <link rel="stylesheet" href="fwd.css">
+<link rel="stylesheet" href="aiv.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -762,6 +763,7 @@ html.morev{overflow:hidden}
 <section id="uke" hidden><div class="band"><div class="wrap" id="ukebody"></div></div></section>
 <section id="fwd" hidden><div class="band"><div class="wrap" id="fwdbody"></div></div></section>
 <section id="cue" hidden><div class="band"><div class="wrap" id="cuebody"></div></div></section>
+<section id="aiv" hidden><div class="band"><div class="wrap" id="aivbody"></div></div></section>
 <section id="pat" hidden><div class="band"><div class="wrap" id="patbody"></div></div></section>
 </main>
 <footer class="band foot"><div class="wrap">Ядро и модули: каждый модуль — отдельный файл, прогресс хранится в этом браузере. Механики: инструменты указаны на декабрь 2026, механика и связи остаются; структура карточки как на refactoring.guru. Языки: интервальное повторение по мотивам FSRS, тренировка звуков на слух разными голосами (HVPT). Укулеле: строй GCEA, синтез струны в браузере, упражнение «смена за минуту» по методике JustinGuitar.</div></footer>
@@ -770,9 +772,11 @@ html.morev{overflow:hidden}
 <script src="fwd.js"></script>
 <script src="lc.js"></script>
 <script src="coach.js"></script>
+<script src="ai-lc.js"></script>
 <script src="data.js"></script>
 <script src="extra.js"></script>
 <script src="v4.js"></script>
+<script src="ai-cases.js"></script>
 <script>
 {
 const {LINES,P,C}=window.MECH;
@@ -975,7 +979,7 @@ function detail(p){
   $('cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(p.code);e.target.textContent='Скопировано'}catch(x){e.target.textContent='Не вышло скопировать'}});
 }
 
-let flowT=0,board=null;
+let flowT=0,board=null,walkA=null;
 const SIDE=new Set(['tracing','evals','prompt-versioning']);
 const VN={must:'ключевое',nice:'хорошо бы',over:'лишнее',x:'спорно'};
 function verdict(c,id){return c.must.includes(id)?'must':c.nice.includes(id)?'nice':c.over.includes(id)?'over':'x'}
@@ -992,18 +996,20 @@ function quiz(cid){
   S.board=S.board||{};const items=(S.board[c.id]||[]).filter(n=>by[n.id]);
   b.innerHTML='<h1>Кейсы системного дизайна</h1><p class="lead">Прочитай задачу, перетащи механики на поле и собери систему. Запусти поток: увидишь, как запрос идёт через твои механики. Потом сверься с разбором. Лишняя механика тоже ошибка: на интервью переусложнение снижает оценку.</p>'+
   '<div class="frame"><span><b>1</b> Требования</span><span><b>2</b> Оценка нагрузки</span><span><b>3</b> Механики на поле</span><span><b>4</b> Запуск потока</span><span><b>5</b> Компромиссы</span></div>'+
-  '<div class="cases">'+C.map(x=>'<a href="#case-'+x.id+'" class="'+(x.id===c.id?'on':'')+'">'+esc(x.t)+(S.best[x.id]!=null?'<em>'+S.best[x.id]+'%</em>':'')+'</a>').join('')+'</div>'+
+  [['','Системы'],['ai','AI-роли и вход через SSO']].map(([g,gn])=>'<h2 class="casesh">'+gn+'</h2><div class="cases">'+C.filter(x=>(x.grp||'')===g).map(x=>'<a href="#case-'+x.id+'" class="'+(x.id===c.id?'on':'')+'">'+esc(x.t)+(S.best[x.id]!=null?'<em>'+S.best[x.id]+'%</em>':'')+'</a>').join('')+'</div>').join('')+
   '<div class="brief"><div class="box"><h2 style="margin-bottom:8px">'+esc(c.t)+'</h2><p class="big">'+esc(c.story)+'</p><h3>Что нужно</h3><ul>'+c.req.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
   '<div class="box"><h3>Цифры и ограничения</h3><ul>'+c.nf.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="anal" style="margin-top:10px">Сначала оцени нагрузку вслух: запросов в секунду, объём данных, цена одного запроса.</p></div></div>'+
+  (window.CASEWALK?CASEWALK.html(c):'')+
   '<div class="bd"><div class="pal" id="pal" aria-label="Механики"><p class="anal" style="font-size:14px;margin:0 0 4px">Перетащи на поле или нажми, чтобы добавить.</p>'+
    LINES.map(ln=>'<h4>'+esc(ln.name)+'</h4>'+P.filter(p=>p.l===ln.k).map(p=>'<button type="button" class="pc" style="--lc:'+cv(p.l)+'" data-id="'+p.id+'"><i></i>'+esc(p.s)+'</button>').join('')).join('')+'</div>'+
   '<div><div class="field" id="fld"><svg id="fsvg" aria-hidden="true"></svg><div class="lane"><span class="lanel" style="top:10px">Путь запроса: слева направо</span><span class="lanel lside">Рядом с путём: наблюдение, проверки, фон</span></div><p class="fempty" id="fempty">Перетащи сюда механики, которые нужны этой системе</p></div>'+
   '<div class="ctl"><button type="button" class="main" id="run">▶ Запустить поток</button><button type="button" id="clr">Очистить поле</button><button type="button" class="go" id="chk">Оценить</button></div><p class="cap fcap" id="fcap" aria-live="polite"></p></div></div>'+
   '<div class="box" style="margin-top:16px"><h3>Схема и компромиссы своими словами</h3><label class="s" for="qn" style="font-weight:400;color:var(--mut)">Чем жертвуешь и почему. Необязательно, но так тренируется речь на интервью.</label><textarea id="qn" placeholder="Жертвую свежестью ради цены, потому что…"></textarea></div>'+
   '<div id="qres"></div>';
+  {const on=b.querySelector('.cases a.on'),w=on&&on.parentNode;if(w)w.scrollLeft=on.offsetLeft-w.offsetLeft-12}
   $('qn').value=S.notes[c.id]||'';
   $('qn').addEventListener('input',e=>{S.notes[c.id]=e.target.value;save()});
-  board=makeBoard(c,cx,items);
+  board=makeBoard(c,cx,items);walkA=window.CASEWALK&&c.walk?CASEWALK.wire(c,seqPlayer):null;
   $('run').addEventListener('click',()=>board.run());
   $('clr').addEventListener('click',()=>{board.clear();$('qres').innerHTML='';clearInterval(flowT)});
   $('chk').addEventListener('click',()=>{result(c,cx);$('qres').scrollIntoView({behavior:RM?'auto':'smooth'})});
@@ -1097,7 +1103,7 @@ function result(c,cx){
   (miss.length?'<h2 style="margin:22px 0 10px">Чего не хватает</h2><div class="vg">'+miss.map(id=>card(id,'miss')).join('')+'</div>':'')+
   (c.nice.filter(x=>!picks.has(x)).length?'<p class="anal" style="margin-top:12px">Можно добавить: '+c.nice.filter(x=>!picks.has(x)).map(id=>'<a href="#'+id+'">'+esc(by[id].n)+'</a>').join(', ')+'.</p>':'')+
   '<div class="box" style="margin:16px 0"><h3>Эталонная схема</h3><p class="anal" style="margin:0">Подсветка проходит путь одного запроса.</p><ol class="flow" id="qflow">'+c.arch.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>'+
-  '<div class="two"><div class="box"><h3>Явные компромиссы этой системы</h3><ul>'+c.trade.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="anal" style="margin-top:10px">На интервью называй их сам: «выбираю X, жертвую Y, потому что Z».</p></div><div class="box"><h3>Вопросы интервьюера</h3><ul>'+c.ask.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="anal" style="margin-top:10px">Ответь вслух на каждый за минуту.</p></div></div>'+
+  '<div class="two"><div class="box"><h3>Явные компромиссы этой системы</h3><ul>'+c.trade.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="anal" style="margin-top:10px">На интервью называй их сам: «выбираю X, жертвую Y, потому что Z».</p></div><div class="box"><h3>Вопросы интервьюера</h3>'+(c.ans?c.ask.map((x,i)=>'<details class="cwq"><summary>'+esc(x)+'</summary><p>'+esc(c.ans[i])+'</p></details>').join(''):'<ul>'+c.ask.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<p class="anal" style="margin-top:10px">Ответь вслух на каждый за минуту.</p></div></div>'+
   '<div class="ctl"><a class="sec" href="#case-'+next.id+'">Следующий кейс: '+esc(next.t)+' →</a></div>';
   clearInterval(flowT);const lis=[...$('qflow').children];let k=0;
   const stepf=()=>{lis.forEach((l,j)=>l.classList.toggle('on',j===k));k=(k+1)%lis.length};
@@ -1139,7 +1145,7 @@ CORE.register({id:'sd',title:'Системный дизайн',color:'#3d5a99',h
   show:h=>{const p=by[h],isQ=isQh(h),isG=h==='guess';
     $('home').hidden=!!(p||isQ||isG);$('detail').hidden=!p;$('quiz').hidden=!isQ;$('guess').hidden=!isG;
     if(p){detail(p);return p.n}if(isQ){quiz(h.slice(5));return 'Кейсы'}if(isG){guess();return 'Угадай по коду'}refreshHome();return 'Каталог механик'},
-  hide:()=>{if(anim){anim.destroy();anim=null}if(board){board.destroy();board=null}clearInterval(flowT)},
+  hide:()=>{if(anim){anim.destroy();anim=null}if(board){board.destroy();board=null}if(walkA){walkA.destroy();walkA=null}clearInterval(flowT)},
   skills:()=>P.map(p=>({id:p.id,n:p.n,g:L[p.l].name,lv:lvl(p.id)})),
   next:()=>{const p=P.find(p=>{const v=lvl(p.id);return v>0&&v<3})||P.find(p=>lvl(p.id)===0);
     return p?{t:{ru:'Механика «'+p.n+'»',en:'Mechanic: '+p.en,uk:'Механіка: '+p.en},why:{ru:'Практика из трёх упражнений: собрать ход процесса, решить «применять или нет», найти строки-признаки в коде.',en:'Three exercises: assemble the flow, decide apply or not, spot the tells in code.',uk:'Три вправи: зібрати хід процесу, вирішити «застосовувати чи ні», знайти рядки-ознаки в коді.'},href:'#'+p.id}:null}
@@ -1154,6 +1160,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#lines',P.map(p=>({'Лин
 <script src="uke.js"></script>
 <script src="cue.js"></script>
 <script src="pat.js"></script>
+<script src="aiv.js"></script>
 <script>CORE.start()</script>
 </body>
 </html>

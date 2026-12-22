@@ -1,0 +1,48 @@
+/* ---------- модуль «AI-интервью» и разбор кейсов (aiv.js, ai-cases.js) ---------- */
+.avr{list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
+.avr li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;background:var(--pan);border-radius:14px;padding:16px 18px}
+.avr h2{font-size:20px;margin:2px 0 4px}.avr h2 em{font-style:normal;font-weight:400;font-size:14px;color:var(--mut);margin-left:6px}
+.avr p{margin:0 0 10px;max-width:68ch}.avn{margin-left:12px;font-size:14px}
+.avs summary,.cwq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.avs li{margin:10px 0;overflow-wrap:anywhere}.avs .anal{font-size:14px}
+.avf{margin:16px 0;display:flex;flex-wrap:wrap;gap:8px}
+.avf a{text-decoration:none;color:var(--ink);border:2px solid var(--rule);border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:15px}
+.avf a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.avl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:10px}
+.avl a{display:flex;flex-direction:column;justify-content:space-between;gap:8px;height:100%;box-sizing:border-box;text-decoration:none;color:var(--ink);background:var(--pan);border-radius:12px;padding:14px 16px;border:2px solid transparent}
+.avl a:hover,.avl a:focus-visible{border-color:var(--ink)}
+.avl b{font-size:17px;line-height:1.35}.avl span{font-size:13px;color:var(--mut)}
+.avq{max-width:760px}.avq h1{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:10px 0 16px}
+.avq textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+.avq .yn button.sel{background:var(--ink);color:var(--bg)}
+.ksrc{font-size:14px;margin-top:10px}
+.casesh{font-size:16px;margin:14px 0 8px}
+.cwalk{background:var(--pan);border-radius:14px;margin-bottom:16px;--c:var(--K)}
+.cwalk>summary{cursor:pointer;padding:16px 18px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:44px}
+.cwalk>summary b{font-size:18px}.cwalk>summary em{font-style:normal;color:var(--mut);font-size:14px}
+.cwb{padding:0 18px 18px}.cwb section{margin-top:26px}.cwb h3{display:flex;align-items:center;gap:10px;font-size:19px;margin:0 0 10px}
+.cwb .seq{background:var(--bg);margin:0}
+.cwg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.cwc{background:var(--bg);border-radius:12px;padding:14px}.cwc p{margin:6px 0 0;font-size:16px}.cwc p+p{color:var(--mut);font-size:15px}
+.cwn{margin:0;display:grid;gap:8px}.cwn div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 16px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.cwn dt{font-weight:700}.cwn dd{margin:0}
+.cwq{border-bottom:1px solid var(--rule)}.cwq:last-of-type{border:0}.cwq summary{font-weight:600}.cwq p{margin:0 0 12px}
+.simc{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-bottom:14px}
+.simc label{display:grid;gap:6px;font-size:15px;min-width:200px}.simc output{font-weight:700}
+.simc input[type=range]{width:100%;accent-color:var(--ink);min-height:28px}
+.simc .simd{display:flex;align-items:center;min-height:44px}.simd input{width:20px;height:20px;accent-color:var(--ink)}
+.simc .yn button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.simg{display:grid;grid-template-columns:repeat(20,1fr);gap:6px;background:var(--bg);border-radius:12px;padding:14px;max-width:640px}
+.simg i,.siml i{display:block;aspect-ratio:1;border-radius:50%;box-sizing:border-box;border:2px solid var(--rule);transition:background .2s,border-color .2s}
+.simg i.w,.siml span:first-child i{border-color:var(--mut)}
+.simg i.in,.siml i.in{border-color:var(--K);background:linear-gradient(90deg,var(--K) 50%,transparent 50%)}
+.simg i.ok,.siml i.ok{border-color:var(--K);background:var(--K)}
+.simg i.er,.siml i.er{border-color:var(--A);border-radius:3px;background:var(--A)}
+.siml{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:10px 0}.siml span{display:inline-flex;gap:7px;align-items:center}.siml i{width:14px;height:14px}
+.simclk{font-weight:700;font-variant-numeric:tabular-nums;align-self:center}
+.simr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;max-width:640px}
+.simr div{background:var(--bg);border-radius:12px;padding:12px;font-size:14px;color:var(--mut)}.simr b{display:block;font-size:24px;color:var(--ink)}
+.simr p{grid-column:1/-1;margin:2px 0 0;font-size:17px}.simr:empty{display:none}
+.cwb .un{flex:none;margin:0}#lc .exs code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){#quiz .cases{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.cwn div{grid-template-columns:minmax(0,1fr)}.simg{grid-template-columns:repeat(10,1fr);padding:12px}.simc>*{width:100%}.simr b{font-size:20px}.avr li{padding:14px}.avr h2 em{display:block;margin:2px 0 0}}
+@media(prefers-reduced-motion:reduce){.simg i{transition:none}}
