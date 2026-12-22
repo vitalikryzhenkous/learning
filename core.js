@@ -73,6 +73,9 @@ const DICT={
  'Что изменил ИИ и как теперь учиться: своя попытка до ответа, цена решения, пересказ через два дня.':['What AI changed and how to learn now: your own attempt before the answer, the cost of a solution, a retelling two days later.','Що змінив ШІ і як тепер вчитися: власна спроба до відповіді, ціна рішення, переказ за два дні.'],
  'AI-интервью':['AI interview','AI-інтервʼю'],'AI':['AI','AI'],'Этапы':['Stages','Етапи'],'Вопросы вслух':['Questions aloud','Питання вголос'],'Для AI-ролей':['For AI roles','Для AI-ролей'],
  'Applied AI, Agentic AI, GenAI: этапы отбора, задачи на код, кейсы с разбором и вопросы вслух.':['Applied AI, Agentic AI, GenAI: hiring stages, coding tasks, worked cases and questions aloud.','Applied AI, Agentic AI, GenAI: етапи відбору, задачі на код, кейси з розбором і питання вголос.'],
+ 'Руководитель':['Leadership','Керівник'],'Лидер':['Lead','Лідер'],'Симуляции':['Simulations','Симуляції'],'Проверка':['Check','Перевірка'],'Маркеры':['Markers','Маркери'],'Центр AI':['AI center','Центр AI'],'На чём основано':['Sources','Джерела'],'Знакомо':['Familiar','Знайомо'],'Пробую вслух':['Trying aloud','Пробую вголос'],'Проверено':['Checked','Перевірено'],'Применяю':['Using it','Застосовую'],
+ 'Держу разговор':['Holding a conversation','Тримаю розмову'],'Веду людей':['Leading people','Веду людей'],'Гашу конфликты':['Defusing conflict','Гашу конфлікти'],'Держусь с первыми лицами':['Working with executives','Тримаюся з першими особами'],'Меняю систему':['Changing the system','Змінюю систему'],
+ 'Разговоры, конфликты, первые лица и центр экспертизы по AI: практика вслух, симуляции с голосом, проверка.':['Conversations, conflict, executives and an AI center of excellence: practice aloud, voice simulations, checks.','Розмови, конфлікти, перші особи та центр експертизи з AI: практика вголос, симуляції з голосом, перевірка.'],
  'Развитие':['Growth','Розвиток'],'Ещё':['More','Ще'],'Паттерны из жизни':['Patterns from life','Патерни з життя'],'Паттерны':['Patterns','Патерни'],'Модули':['Modules','Модулі'],'Код':['Code','Код'],'Дизайн':['Design','Дизайн'],'Библиотека':['Library','Бібліотека'],'Настройка':['Setup','Налаштування'],
  'Системный дизайн':['System design','Системний дизайн'],'Языки':['Languages','Мови'],'Укулеле':['Ukulele','Укулеле'],
  'Задачи':['Problems','Задачі'],'Как проходить интервью':['How to interview','Як проходити інтервʼю'],'Каталог':['Catalog','Каталог'],'Кейсы':['Cases','Кейси'],'Угадай по коду':['Guess from code','Вгадай за кодом'],
@@ -152,6 +155,7 @@ function start(){S.goals=(S.goals||[]).filter(g=>g&&g.id).map(g=>Object.assign({
 
 // ---------- цели, увлечения, ритм ----------
 const GOALS=[
+ {id:'g-mgr',mod:'mgr',ru:'Руководить уверенно и собрать центр AI',en:'Lead with confidence and build an AI center',uk:'Керувати впевнено й зібрати центр AI'},
  {id:'g-int',mod:'lc',ru:'Пройти собеседование: live coding вслух',en:'Pass a live coding interview, thinking aloud',uk:'Пройти співбесіду: live coding уголос'},
  {id:'g-sd',mod:'sd',ru:'Системный дизайн уровня senior',en:'Senior-level system design',uk:'Системний дизайн рівня senior'},
  {id:'g-en',mod:'lang',ru:'Английский C1 на рабочих встречах',en:'English C1 in work meetings',uk:'Англійська C1 на робочих зустрічах'},
@@ -202,7 +206,7 @@ const PLANNED=[
  {id:'adr',color:'#4a5a6a',n:{ru:'Архитектура своей системы',en:'Your own system\'s architecture',uk:'Архітектура своєї системи'},d:{ru:'ADR, схемы C4, решения и их цена на примере argo: аренда задач, land по классам, promote next→main.',en:'ADRs, C4 diagrams, decisions and their cost, using argo: task leases, land by class, promote next→main.',uk:'ADR, схеми C4, рішення та їхня ціна на прикладі argo: оренда задач, land за класами, promote next→main.'},proj:{ru:'ADR-журнал argo',en:'an argo ADR log',uk:'ADR-журнал argo'},mech:['lv','one','log']}
 ];
 const MECHN={lv:{ru:'ступени',en:'levels',uk:'щаблі'},srs:{ru:'повторение',en:'repetition',uk:'повторення'},one:{ru:'один шаг',en:'one step',uk:'один крок'},log:{ru:'журнал',en:'log',uk:'журнал'},voice:{ru:'голос',en:'voice',uk:'голос'},sound:{ru:'звук',en:'sound',uk:'звук'}};
-const INST={fwd:['lv','one','log'],lc:['lv','one','log'],sd:['lv','one','log'],lang:['lv','srs','voice','one','log'],uke:['lv','sound','one','log'],cue:['lv','srs','one','log'],aiv:['lv','srs','one','log']};
+const INST={fwd:['lv','one','log'],lc:['lv','one','log'],sd:['lv','one','log'],lang:['lv','srs','voice','one','log'],uke:['lv','sound','one','log'],cue:['lv','srs','one','log'],aiv:['lv','srs','one','log'],mgr:['lv','srs','voice','one','log']};
 let libTab='all';
 function library(){const root=$('hubbody');const hb=new Set(S.hobbies),gm=new Set(S.goals.map(g=>g.mod));
   const rec=id=>hb.has(id)||gm.has(id);
