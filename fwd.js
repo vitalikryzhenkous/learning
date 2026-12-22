@@ -1,8 +1,8 @@
-// Модуль «Вперёд»: что изменил ИИ («Сдвиг»), что остаётся людям («Что остаётся») и цикл «сначала попытка» («Тренировка»).
+// Модуль «Вперёд»: что изменил ИИ («Сдвиг»), что остаётся людям («Что остаётся»), как развивать пять навыков («Навыки») и цикл «сначала попытка» («Тренировка»).
 // Ответ, цена и название паттерна не попадают на страницу, пока нет своей попытки и уверенности.
 (function(){
 'use strict';
-const {$,esc,DAY}=CORE;const {S,save}=CORE.store('fwd-v1',{c:{},w:null});
+const {$,esc,DAY}=CORE;const {S,save}=CORE.store('fwd-v1',{c:{},w:null,k:{}});
 const COL='#a8326f',MIN=12,MINR=40,WAIT=2,FRESH=90;
 
 // ---------- факты: у каждого условие, источник и дата проверки ----------
@@ -56,12 +56,59 @@ const UNKNOWN=[
   c:'Это теория, а не прогноз с датой. Сумма зарплат в ней не падает, но каждому это ничего не обещает. Автор входит в экономический совет Anthropic.',
   me:'Навык нужен для жизни и выбора, но доход он может перестать страховать. Есть смысл владеть чем-то своим: продуктом, именем, отношениями.',src:[['Restrepo, 2025','https://www.nber.org/papers/w34423']],at:'2026-12-22'}
 ];
-const GROW=[
- ['Ставить цель','До запуска ИИ одна строка: зачем, что значит «готово», чего не делаем.','#lc','Шаг «Уточни»'],
- ['Судить','Своё решение и уверенность до ответа, потом сверка.','#fwd-train','Тренировка'],
- ['Видеть цену','У каждого решения назвать, чем платишь и когда оно не нужно.','#pat','Паттерны'],
- ['Говорить с людьми','Объяснить живому человеку, а не чату. Вслух.','#lang','Языки'],
- ['Делать ради себя','Одно дело в неделю без ИИ, где важен сам процесс.','#uke','Укулеле']
+// ---------- пять навыков: упражнение, чем делать, признак роста, ловушка ----------
+// q: поля записи; chk видны только после записи; ai: задание для Claude без готового ответа (null: навык без ИИ).
+const SK=[
+ {id:'goal',t:'Ставить цель',w:'ИИ выполнит любую цель, и неверную тоже. Выбор цели остаётся за тобой.',
+  ex:'Цель в четыре строки',tm:'5 минут, до запуска ИИ',
+  how:['Возьми задачу, которую собираешься отдать ИИ сегодня.','Заполни четыре строки ниже.','Прочитай их глазами человека, который ничего не знает о задаче.'],
+  q:[['Зачем','что изменится, когда это сделано'],['Готово, когда','признак, который проверит другой человек'],['Не делаем','одна вещь, от которой отказываешься'],['Если… то…','если пойдёт не так, что сделаю']],
+  chk:['Признак готового проверит посторонний, не спрашивая тебя','Есть хотя бы один отказ','«Если… то…» называет конкретный случай'],
+  ai:'Перескажи мою цель своими словами и задай три вопроса о том, что в ней непонятно. Не предлагай решение и не переписывай цель за меня.',
+  by:[['Как проходить интервью: шаг «Уточни»','#lc-how'],['Кейсы: сначала условия, потом схема','#quiz']],out:'Любая задача для Claude, поручение коллеге, план на неделю.',
+  up:['Недели 1–2: четыре строки перед одной задачей в день.','Недели 3–4: дай строки человеку и попроси пересказать. Расхождение показывает дыру в цели.','Дальше: ставь цель другому и не подсказывай, как её достичь.'],
+  sign:'Работу реже приходится переделывать из-за непонятой цели.',trap:'«Сделать хорошо» или «ускорить» — это пожелание. Нет признака, значит, нет и цели.',
+  fact:{f:'Планы вида «если случится это, сделаю то» помогают довести дело до конца: эффект от 0,27 до 0,66.',c:'642 проверки. Сильнее, когда цель человеку важна и план повторяли. Это про выполнение цели, а не про её выбор.',src:[['Sheeran и др., 2024','https://kops.uni-konstanz.de/handle/123456789/69905']],at:'2026-12-22'}},
+ {id:'judge',t:'Судить',w:'ИИ пишет одинаково уверенно, когда прав и когда ошибся. Различать приходится тебе.',
+  ex:'Оцени до проверки',tm:'10 минут на один ответ',
+  how:['Возьми свежий ответ ИИ или чужой код.','До проверки заполни строки и выбери уверенность.','Проверь: запусти, сверь с источником, посчитай.','Вернись сюда и отметь, был ли ответ верным.'],
+  q:[['Что оцениваю','одной фразой'],['Как часто такое верно','например, 7 из 10'],['Что сломает его первым','самое слабое место']],conf:'Насколько уверен, что ответ верен?',
+  chk:['Начал с обычной частоты, а не с впечатления','Знаю, что заставило бы меня передумать','Проверил запуском или источником, а не вторым вопросом тому же ИИ'],
+  ai:'Не говори, прав я или нет. Задай по одному три вопроса, которые проверят мою оценку: на чём она держится, что я не учёл, какая проверка самая дешёвая.',
+  by:[['Тренировка: своя попытка до ответа','#fwd-train'],['Угадай по коду','#guess']],out:'Чужой PR: сначала своё мнение, потом чужие комментарии. Новость с числом: сначала прикинь число сам.',
+  up:['Недели 1–2: один ответ ИИ в день.','Недели 3–4: ищи свои ошибки там, где уверенность была 90%.','Дальше: оценивай решения с долгим ответом и назначай дату проверки.'],
+  sign:'Там, где говоришь 90%, верно примерно 9 из 10.',trap:'Спросить у ИИ, уверен ли он. Это не проверка.',
+  fact:{f:'Тренировка меньше часа сделала прогнозы людей точнее на 6–12%. Из приёмов с точностью был связан один: начинать с того, как часто такое бывает.',c:'Четыре года турниров, добровольцы, прогнозы о мировой политике, а не о коде. Связь приёма с точностью только наблюдали.',src:[['Chang и др., 2016','https://www.cambridge.org/core/product/123EB18425391D05FA6581FDBB3F309F/core-reader']],at:'2026-12-22'}},
+ {id:'cost',t:'Видеть цену',w:'Любое решение что-то отнимает. ИИ легко перечислит плюсы, а платить будешь ты.',
+  ex:'От чего я отказываюсь',tm:'5 минут на одно решение',
+  how:['Возьми решение этой недели, рабочее или личное.','Заполни строки. Причину провала пиши так, будто он уже случился.','Перечитай и реши: всё ещё берёшь?'],
+  q:[['Решение','одной фразой'],['Вместо этого не сделаю','на те же часы или деньги'],['Прошло полгода, всё провалилось. Почему','одна причина'],['Решение не нужно, когда','хотя бы один случай']],
+  chk:['Цена названа в часах, деньгах или риске','Есть альтернатива, от которой отказался','Причина провала конкретная: что и где сломалось'],
+  ai:'Не защищай и не ругай моё решение. Назови одну цену, которую я пропустил, и спроси, готов ли я её платить. Потом измени одно условие и спроси, что я решу теперь.',
+  by:[['Паттерны: «Когда не нужен» и цена','#pat'],['Тренировка: цена и подвох','#fwd-train']],out:'Запись об архитектурном решении на одну страницу. Покупка: на что ещё пошли бы эти деньги.',
+  up:['Недели 1–2: одно решение в день, хватит и мелкого.','Недели 3–4: назови цену чужого решения и спроси автора, знал ли он о ней.','Дальше: через месяц вернись к записи и сравни с тем, что вышло.'],
+  sign:'Для каждого решения недели можешь назвать, от чего отказался.',trap:'Список плюсов и минусов без выбора. Цена видна, только когда от чего-то отказался.',
+  fact:{f:'Люди забывают, от чего отказываются. Напоминание об альтернативе меняет выбор, но слабо: 0,22, с поправкой 0,16. Курсанты, которые заранее искали причину провала, ошибались в учениях реже.',c:'Напоминание: 39 опытов, 12 093 человека, в основном покупки на словах. Поиск провала: 52 курсанта; в другом опыте на 72 людях он не обошёл обычный «худший случай».',src:[['Обзор о цене выбора, 2023','https://ideas.repec.org/a/spr/jesaex/v9y2023i2d10.1007_s40881-023-00134-6.html'],['Veinott и др.','https://core.ac.uk/works/49608374']],at:'2026-12-22'}},
+ {id:'people',t:'Говорить с людьми',w:'Договориться, услышать и поддержать нужно самому. Правильный текст этого не заменяет.',
+  ex:'Объясни и спроси',tm:'10 минут с живым человеком',
+  how:['Выбери одну мысль и человека.','Объясни за две минуты, без экрана.','Попроси пересказать своими словами.','Задай два вопроса о том, что сказал он, а не ты.','Запиши, что вышло. Без имён.'],
+  q:[['Что объяснял','одной фразой'],['Что человек понял иначе','или «всё совпало»'],['Мой вопрос о его словах','как спросил']],
+  chk:['Человек пересказал мысль своими словами','Спросил о его словах, а не о своих','Узнал то, чего не знал'],
+  ai:'Сыграй коллегу, который слышит об этом впервые. Перебивай вопросами. В конце скажи, что ты понял, без оценок и советов. Это разминка перед разговором с живым человеком.',
+  by:[['Языки: говорить вслух','#lang'],['Как проходить интервью: думать вслух','#lc-how']],out:'Созвон вместо длинного письма. Короткий рассказ на встрече. Разговор за ужином без телефона.',
+  up:['Недели 1–2: один такой разговор в неделю.','Недели 3–4: объясни то же тому, кто не из твоей области.','Дальше: разговор, который откладывал. Сначала вопросы, потом своя позиция.'],
+  sign:'Пересказ человека совпадает с твоей мыслью с первого раза.',trap:'Отправить человеку текст от ИИ как свой. Когда люди думали, что ИИ помогал писать, тепла становилось меньше.',
+  fact:{f:'Объяснять другому полезно и самому: эффект 0,84 при живом объяснении и 0,48, когда слушателя рядом нет. А тех, кто задаёт вопросы вдогонку, собеседники любят больше.',c:'Живое объяснение: всего четыре опыта, автор сам пишет, что данных мало. Вопросы: три исследования, разговоры для знакомства.',src:[['Kobayashi, 2019','https://pmc.ncbi.nlm.nih.gov/articles/PMC6336728'],['Huang и др., 2017','https://www.hks.harvard.edu/centers/cpl/publications/it-doesnt-hurt-ask-question-asking-increases-liking'],['О помощи ИИ в письме, 2025','https://www.eurekalert.org/news-releases/1088883']],at:'2026-12-22'}},
+ {id:'self',t:'Делать ради себя',w:'Если важен только результат, проще отдать. Здесь важен сам процесс, а его отдать нельзя.',
+  ex:'Двадцать минут без результата',tm:'20 минут, без ИИ',
+  how:['Выбери дело, где нравится сам процесс.','Делай двадцать минут. Никому не показывай и не оценивай.','Сразу после запиши, что было.'],
+  q:[['Что делал','одной фразой'],['Что понравилось в самом процессе','не в результате'],['Следующий раз','день и место']],
+  chk:['Делал сам, без ИИ','Не сравнивал себя с другими и с машиной','Назначил следующий раз'],
+  ai:null,
+  by:[['Укулеле: путь с первого аккорда','#uke']],out:'Рисунок, готовка, спорт, прогулка, игра с близкими, письмо от руки.',
+  up:['Недели 1–2: одно дело, раз в неделю.','Недели 3–4: то же дело, чуть труднее.','Дальше: позови кого-то делать это вместе.'],
+  sign:'Возвращаешься к делу без напоминаний.',trap:'Превратить его в ещё один проект с целями и метриками.',
+  fact:{f:'Люди с хобби чуть счастливее и реже подавлены. Связь маленькая, около 0,1.',c:'93 263 человека от 65 лет из 16 стран. Это наблюдение, причина не доказана. О тех, кто моложе, работа не говорит.',src:[['Mak и др., 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC10504079/']],at:'2026-12-22'}}
 ];
 // Кому отдать дело: первые два правила из обзора 106 опытов, третье — о том, что ценно независимо от качества.
 const ASK=[['Кто сделает это лучше?',['Я','ИИ']],['Сможешь проверить результат?',['Да','Нет']],['Важно, что это сделал именно ты?',['Да','Нет']]];
@@ -76,6 +123,7 @@ const WEEK=['Отдал ИИ одно дело целиком и провери�
 const LOG=[
  {at:'2026-12-22',n:'Новый раздел «Вперёд»',w:'ИИ берёт на себя готовые ответы. Тренировать стоит попытку, цену решения и объяснение своими словами.'},
  {at:'2026-12-22',n:'Экран «Что остаётся»',w:'Вопрос «что делать, если ИИ лучше во всём» важнее любого списка навыков.',h:'#fwd-stay'},
+ {at:'2026-12-22',n:'Экран «Навыки»: пять упражнений с записью',w:'Список навыков без способа тренировать ничего не меняет.',h:'#fwd-skills'},
  {at:'2026-12-22',n:'Главная сначала зовёт на пересказ, у которого подошёл срок',w:'Польза вспоминания заметнее, когда прошёл хотя бы день: 0,69 против 0,41 в тот же день.'},
  {at:'2026-12-22',n:'«Узнай по сцене»: среди ответов всегда есть похожий паттерн',w:'Чередовать полезно именно похожее (+0,42).',h:'#pat-drill'},
  {at:'2026-12-22',n:'Протокол инструментов MCP: новое имя класса, протокол без сессий',w:'Старый импорт удалён, прежний код из карточки не запускается.',h:'#tool-protocol'},
@@ -159,7 +207,7 @@ function stay(root){
    '<h2 class="fwh">Кому отдать дело</h2><p class="fwm">Возьми задачу на сегодня и ответь на три вопроса.</p>'+
    ASK.map((q,i)=>'<p class="fwq" id="fwa'+i+'">'+q[0]+'</p><div class="ctl" role="group" aria-labelledby="fwa'+i+'">'+q[1].map((t,k)=>'<button type="button" data-q="'+i+','+k+'" aria-pressed="'+(pickd[i]===k)+'">'+t+'</button>').join('')+'</div>').join('')+
    '<div id="fwv" aria-live="polite"></div>'+
-   '<h2 class="fwh">Что развивать</h2><ul class="fwlog fwgr">'+GROW.map(g=>'<li><b>'+g[0]+'</b><span>'+g[1]+'</span><a href="'+g[2]+'">'+g[3]+'</a></li>').join('')+'</ul>'+
+   '<h2 class="fwh">Что развивать</h2><ul class="fwlog fwgr">'+SK.map((k,i)=>'<li><a href="#fwd-skill-'+(i+1)+'">'+k.t+'</a><span>'+esc(k.w)+'</span></li>').join('')+'</ul>'+
    '<h2 class="fwh">Неделя по-новому</h2><p class="fwm">Предложение, а не доказанный метод. Отметки начинаются заново в понедельник.</p>'+
    WEEK.map((w,i)=>'<label class="fww"><input type="checkbox" data-w="'+i+'"'+(S.w.ok[i]?' checked':'')+'><span>'+w+'</span></label>').join('')+
    '<h2 class="fwh">Чего никто не знает</h2>'+more(UNKNOWN)+'</div>';
@@ -169,6 +217,52 @@ function stay(root){
   root.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{const [i,k]=b.dataset.q.split(',').map(Number);pickd[i]=k;
     root.querySelectorAll('[data-q^="'+i+',"]').forEach(y=>y.setAttribute('aria-pressed',y===b));out()}));
   root.querySelectorAll('[data-w]').forEach(c=>c.addEventListener('change',()=>{S.w.ok[c.dataset.w]=c.checked?1:0;save();if(c.checked)CORE.log('fwd')}))}
+
+// ---------- экран «Навыки» ----------
+const kst=id=>S.k[id]||(S.k[id]={d:[],conf:0,log:[]});
+const klog=id=>(S.k[id]&&S.k[id].log)||[];
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+function skills(root){
+  root.innerHTML='<h1>Навыки</h1><p class="lead">Пять навыков, которые стоит держать самому. У каждого одно короткое упражнение. Бери по одному в неделю.</p><div class="pgrid fwl">'+
+   SK.map((k,i)=>{const n=klog(k.id).length;return '<a class="box fwc" href="#fwd-skill-'+(i+1)+'"><h2>'+k.t+'</h2><p>'+esc(k.w)+'</p><span class="fwlv">'+esc(k.ex)+' · '+k.tm+'</span><b class="cuego fwgo">'+(n?n+' '+plural(n,'запись','записи','записей'):'Начать')+'</b></a>'}).join('')+'</div>'+
+   '<p class="fwm">Упражнения собрал Claude по исследованиям. Сами упражнения никто не проверял, поэтому у каждого есть признак роста: смотри на него, а не на число записей.</p>'}
+// Уверенность против итога: в каждой группе видно, сколько ответов оказались верными.
+const tally=log=>{const g={};log.forEach(e=>{if(e.res!=null){const x=g[e.conf]||(g[e.conf]=[0,0]);x[1]++;x[0]+=e.res}});const k=Object.keys(g).map(Number).sort((a,b)=>b-a),n=k.reduce((a,c)=>a+g[c][1],0);
+  return n?'<div class="fwcs"><b>Уверенность и итог.</b><ul>'+k.map(c=>'<li>Говорил '+c+'%: верно '+g[c][0]+' из '+g[c][1]+'</li>').join('')+'</ul>'+(n<10?'<p class="fwm">Выводы делай после 10 ответов, сейчас '+n+'.</p>':'')+'</div>':''};
+const kprompt=(k,e)=>'Я тренирую навык «'+k.t.toLowerCase()+'».\n\n'+k.q.map((q,i)=>q[0]+': '+e.f[i]).join('\n')+(k.conf?'\nУверенность, что ответ верен: '+e.conf+'%':'')+'\n\n'+k.ai;
+function skill(root,i,just){const k=SK[i],x=kst(k.id),e=just?x.log[0]:null,nx=SK[(i+1)%SK.length];
+  const form='<ol class="fwst">'+k.how.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ol>'+k.q.map((q,j)=>'<label class="fwq" for="fwk'+j+'">'+esc(q[0])+'</label><input class="inp fwin" id="fwk'+j+'" data-f="'+j+'" maxlength="300" autocomplete="off" placeholder="'+esc(q[1])+'" value="'+esc(x.d[j]||'')+'">').join('')+
+    (k.conf?'<p class="fwq" id="fwcl">'+k.conf+'</p><div class="ctl fw5" role="group" aria-labelledby="fwcl">'+[10,30,50,70,90].map(c=>'<button type="button" data-conf="'+c+'" aria-pressed="'+(x.conf===c)+'">'+c+'%</button>').join('')+'</div>':'')+
+    '<div class="ctl fwnav"><button type="button" class="go" data-a="put" id="fwnx">Записать</button></div><p class="fwm" id="fwhint">Заполни все строки'+(k.conf?' и выбери уверенность':'')+'. После записи откроется сверка.</p>';
+  const after=e&&'<p class="fwbig"><b>Записано.</b> Теперь '+(k.conf?'проверь ответ и отметь итог ниже, в «Моих записях». Потом сверь себя.':'сверь себя.')+'</p>'+k.chk.map((c,j)=>'<label class="fww"><input type="checkbox" data-c="'+j+'"'+(e.ok[j]?' checked':'')+'><span>'+esc(c)+'</span></label>').join('')+
+    (k.ai?'<p class="fwq">Дальше с Claude</p><p class="fwm">Задание запрещает давать готовый ответ.</p><pre class="fwpr" id="fwpr" tabindex="0">'+esc(kprompt(k,e))+'</pre>':'')+
+    '<div class="ctl">'+(k.ai?'<button type="button" class="go" data-a="copy">Скопировать</button>':'')+'<button type="button" data-a="more">Ещё раз</button><a class="cuego cuego2" href="#fwd-skills">К навыкам</a></div>';
+  const row=(e,j)=>'<li><b>'+day(e.at)+'. '+esc(e.f[0])+'</b><span>'+k.q.slice(1).map((q,n)=>esc(q[0])+': '+esc(e.f[n+1])).join('<br>')+(k.conf?'<br>Уверенность '+e.conf+'%':'')+'</span><div class="ctl">'+
+    (k.conf?(e.res==null?'<button type="button" data-res="'+j+',1">Ответ верный</button><button type="button" data-res="'+j+',0">Ответ неверный</button>':'<span class="fwm">Итог: '+(e.res?'верно':'неверно')+'</span>'):'')+'<button type="button" class="fwx" data-del="'+j+'">Удалить</button></div></li>';
+  root.innerHTML='<p class="pback"><a href="#fwd-skills">← Навыки</a></p><div class="fwcol"><h1 class="fwt" tabindex="-1">'+k.t+'</h1><p class="lead">'+esc(k.w)+'</p>'+
+   '<article class="fwone"><h2>'+esc(k.ex)+'</h2><p class="fwm">'+k.tm+'</p>'+(after||form)+'</article>'+
+   (k.conf?tally(x.log):'')+
+   (x.log.length?'<details class="fwd"'+(k.conf&&x.log.some(e=>e.res==null)?' open':'')+'><summary>Мои записи: '+x.log.length+'</summary><ul class="fwlog fwgr">'+x.log.slice(0,10).map(row).join('')+'</ul>'+(x.log.length>10?'<p class="fwm">Показаны последние 10.</p>':'')+'</details>':'')+
+   '<h2 class="fwh">Чем развивать</h2><ul class="fwlog fwgr">'+k.by.map(b=>'<li><a href="'+b[1]+'">'+esc(b[0])+'</a></li>').join('')+'<li><b>Вне сайта</b><span>'+esc(k.out)+'</span></li></ul>'+
+   '<h2 class="fwh">Как усложнять</h2><ol class="fwst">'+k.up.map(u=>'<li>'+esc(u)+'</li>').join('')+'</ol>'+
+   '<p class="fwcs"><b>Признак роста.</b> '+esc(k.sign)+'</p><p class="fwcs"><b>Ловушка.</b> '+esc(k.trap)+'</p>'+
+   '<h2 class="fwh">На чём основано</h2>'+fact(k.fact)+
+   '<div class="ctl fwnav"><a class="cuego cuego2" href="#fwd-skill-'+((i+1)%SK.length+1)+'">Следующий: '+nx.t.toLowerCase()+'</a></div></div>';
+  const btn=root.querySelector('#fwnx'),hint=root.querySelector('#fwhint');
+  const sync=()=>{if(!btn)return;const ok=k.q.every((_,j)=>long(x.d[j]||'',3))&&(!k.conf||!!x.conf);btn.disabled=!ok;hint.hidden=ok};sync();
+  const col=root.querySelector('.fwcol');
+  col.addEventListener('input',ev=>{const d=ev.target.dataset;if(d.f!=null){x.d[+d.f]=ev.target.value;save();sync()}});
+  col.addEventListener('change',ev=>{const d=ev.target.dataset;if(d.c!=null&&e){e.ok[+d.c]=ev.target.checked?1:0;save()}});
+  col.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.conf){x.conf=+d.conf;col.querySelectorAll('[data-conf]').forEach(y=>y.setAttribute('aria-pressed',y===b));save();return sync()}
+    if(d.a==='put'){if(btn.disabled)return;x.log.unshift({at:Date.now(),f:k.q.map((_,j)=>x.d[j].trim()),conf:x.conf,ok:[0,0,0]});x.log.length=Math.min(x.log.length,60);x.d=[];x.conf=0;save();CORE.log('fwd');skill(root,i,true);return top(root)}
+    if(d.a==='more'){skill(root,i);return top(root)}
+    if(d.a==='copy')return copy(b,root.querySelector('#fwpr'));
+    if(d.res){const [j,v]=d.res.split(',').map(Number);x.log[j].res=v;save();return skill(root,i)}
+    if(d.del){if(b.dataset.sure){x.log.splice(+d.del,1);save();return skill(root,i)}b.dataset.sure=1;b.textContent='Точно удалить?'}})}
+const top=root=>{scrollTo(0,0);root.querySelector('.fwt').focus({preventScroll:true})};
+const copy=(b,t)=>{const pick=()=>{getSelection().selectAllChildren(t);b.textContent='Выделено, скопируй'};
+  return navigator.clipboard?navigator.clipboard.writeText(t.textContent).then(()=>{b.textContent='Скопировано'},pick):pick()};
 
 // ---------- экран «Тренировка»: список ----------
 function status(p){const x=peek(p.id);
@@ -227,8 +321,7 @@ function run(root,i,focus){const p=P[i],x=st(p.id),s=x.st,rt=s===5;
     if(d.st){x.st=+d.st;return go()}
     if(d.conf){(rt?x.r:x).conf=+d.conf;root.querySelectorAll('[data-conf]').forEach(y=>y.setAttribute('aria-pressed',y===b));save();return sync()}
     if(d.ok){const ok=rt?x.r.ok:x.ok;ok[+d.ok]=ok[+d.ok]?0:1;b.setAttribute('aria-pressed',!!ok[+d.ok]);return save()}
-    if(d.a==='copy'){const t=root.querySelector('#fwpr'),pick=()=>{const g=getSelection();g.selectAllChildren(t);b.textContent='Выделено, скопируй'};
-      return navigator.clipboard?navigator.clipboard.writeText(t.textContent).then(()=>{b.textContent='Скопировано'},pick):pick()}
+    if(d.a==='copy')return copy(b,root.querySelector('#fwpr'));
     if(d.a==='next'){if(!ready(x))return;
       if(s===3&&!x.cs){x.cs=1;up(x,3);CORE.log('fwd');return go(false)}
       if(s===0){up(x,1);if(x.mx<1)CORE.log('fwd')}
@@ -240,20 +333,23 @@ function run(root,i,focus){const p=P[i],x=st(p.id),s=x.st,rt=s===5;
     if(d.a==='later'){x.r=fresh().r;x.due=midnight(Date.now(),WAIT);return go()}
     if(d.a==='again'){Object.assign(x,fresh());return go()}
   });
-  if(focus){scrollTo(0,0);root.querySelector('.fwt').focus({preventScroll:true})}
+  if(focus)top(root)
 }
 
 function show(h){$('fwd').hidden=false;const root=$('fwdbody');
   const m=/^fwd-case-(\d+)$/.exec(h),i=m?m[1]-1:-1;
   if(P[i]){const x=st(P[i].id);if(ripe(x))x.st=5;run(root,i);return 'Случай '+(i+1)}
   if(h==='fwd-stay'){stay(root);return 'Что остаётся'}
+  const n=/^fwd-skill-(\d+)$/.exec(h),k=n?n[1]-1:-1;
+  if(SK[k]){skill(root,k);return SK[k].t}
+  if(h.startsWith('fwd-skill')){skills(root);return 'Навыки'}
   if(h!=='fwd'){train(root);return 'Тренировка'}
   shift(root);return 'Вперёд'}
 
 CORE.register({id:'fwd',title:'Вперёд',color:COL,home:'#fwd',
   about:'Что изменил ИИ и как теперь учиться: своя попытка до ответа, цена решения, пересказ через два дня.',
   lv:LVN,
-  sub:[['Сдвиг','#fwd',h=>h==='fwd'],['Что остаётся','#fwd-stay',h=>h==='fwd-stay'],['Тренировка','#fwd-train',h=>h.startsWith('fwd-')&&h!=='fwd-stay']],
+  sub:[['Сдвиг','#fwd',h=>h==='fwd'],['Что остаётся','#fwd-stay',h=>h==='fwd-stay'],['Навыки','#fwd-skills',h=>h.startsWith('fwd-skill')],['Тренировка','#fwd-train',h=>h==='fwd-train'||h.startsWith('fwd-case')]],
   match:h=>h==='fwd'||h.startsWith('fwd-'),
   show,hide:()=>{$('fwd').hidden=true},
   skills:()=>P.map((p,i)=>({id:'fwd-'+p.id,n:name(p,i),g:'Цикл',lv:lvOf(p.id)})),
@@ -261,6 +357,9 @@ CORE.register({id:'fwd',title:'Вперёд',color:COL,home:'#fwd',
     const d=at(ripe);if(d>=0)return {t:{ru:'Пересказать «'+P[d].n+'» своими словами',en:'Retell case '+(d+1)+' in your own words',uk:'Переказати випадок '+(d+1)+' своїми словами'},why:{ru:'Прошло два дня. Без страницы и без ИИ, пять минут. Только пересказ даёт «Объясню».',en:'Two days have passed. No page, no AI, five minutes. Only this earns "Can explain".',uk:'Минуло два дні. Без сторінки й без ШІ, пʼять хвилин. Лише переказ дає «Поясню».'},href:href(d),urgent:2};
     const c=at(x=>x.mx<5&&(x.mx||x.a));if(c>=0)return {t:{ru:'Продолжить случай '+(c+1)+', шаг '+(peek(P[c].id).st+1)+' из 6',en:'Continue case '+(c+1)+', step '+(peek(P[c].id).st+1)+' of 6',uk:'Продовжити випадок '+(c+1)+', крок '+(peek(P[c].id).st+1)+' із 6'},why:{ru:'Попытка уже записана, осталось дойти до пересказа.',en:'Your attempt is saved; the retelling is still ahead.',uk:'Спробу записано, лишилося дійти до переказу.'},href:href(c),urgent:false};
     const n=at(x=>!x.mx&&!x.a&&!x.lv);if(n>=0)return {t:{ru:P[n].t+': что изменишь?',en:'Case '+(n+1)+': what would you change?',uk:'Випадок '+(n+1)+': що зміниш?'},why:{ru:'Сначала своя попытка, потом принцип.',en:'Your own attempt first, then the principle.',uk:'Спочатку власна спроба, потім принцип.'},href:href(n),urgent:false};
+    // Случаи пройдены: один навык в неделю, первым тот, где записей меньше.
+    if(!SK.some(k=>klog(k.id).some(e=>e.at>=monday()))){const k=SK.reduce((a,b)=>klog(b.id).length<klog(a.id).length?b:a),i=SK.indexOf(k)+1;
+      return {t:{ru:'Навык недели: '+k.t.toLowerCase(),en:'Skill of the week: exercise '+i,uk:'Навичка тижня: вправа '+i},why:{ru:k.ex+', '+k.tm+'.',en:'One short exercise with your own notes.',uk:'Одна коротка вправа з власним записом.'},href:'#fwd-skill-'+i,urgent:false}}
     return null}
 });
 })();
