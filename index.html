@@ -492,7 +492,8 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--rule);border-rad
 .clang{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:2px;margin-left:6px}
 .clang button{border:0;background:none;color:var(--mut);font:600 13px Figtree,system-ui,sans-serif;min-height:32px;min-width:36px;border-radius:999px;cursor:pointer}
 .clang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-@media(max-width:1440px){.nav0 .wrap>b{display:none}.cnav{margin-left:auto;margin-right:auto}}
+.nav0 .wrap>b{flex:none}.nav0 .notitle>b{display:none}.notitle .cnav{margin-left:auto;margin-right:auto}
+.cnav .fold{display:none}
 @media(max-width:1180px){.cnav a{padding:8px 9px;gap:6px}.clang button{min-width:30px}}
 .cnote{background:color-mix(in srgb,#4F6B5A 16%,var(--bg));border-bottom:1px solid var(--rule);padding:8px max(5vw,16px);font-size:14px}
 .snudge{display:flex;flex-direction:column;gap:2px;text-decoration:none;border:2px dashed #34413A;border-radius:16px;padding:12px 16px;margin-bottom:20px;background:color-mix(in srgb,#34413A 5%,var(--bg))}
@@ -643,7 +644,22 @@ kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--rule);border-rad
 
 /* ---------- телефон: нижняя панель, лист «Ещё», плотная главная ---------- */
 .cnav .ls,.cnav svg,.cmb,.cmore,.hcmore{display:none}
-.cmore[hidden]{display:none!important}
+.cmore[hidden],.cmp>[hidden]{display:none!important}
+@media(min-width:761px){
+.hasmore .cmb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:0;border-radius:999px;background:none;color:var(--mut);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+.cmb::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.cnav .cmb[aria-expanded=true]{background:var(--pan);color:var(--ink)}
+.cnav .cmb.on{background:var(--ink);color:var(--bg)}
+.cmore{display:block;position:fixed;inset:0;z-index:25}
+.cmp{position:absolute;top:60px;right:var(--mr,16px);width:300px;max-height:calc(100vh - 76px);overflow:auto;background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.cmp>a{padding:9px 12px;border-radius:10px;text-decoration:none;font-weight:600;line-height:1.35}
+.cmp>a:hover{background:var(--pan)}
+.cmp>a.on{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cmp>a i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mc);margin-right:8px}
+.cmp>a small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.cmp .mh{padding:6px 12px 2px}
+.cgrab,.cmp .lh,.cmp .clang{display:none}
+}
 @media(max-width:760px){
 html{scroll-padding-top:64px}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
@@ -708,7 +724,7 @@ html.morev{overflow:hidden}
 </style>
 </head>
 <body>
-<nav class="nav0"><div class="wrap"><b>Тренажёр навыков</b><span class="cnav" id="cnav"></span></div></nav><nav class="csub" id="csub" hidden></nav><div class="cmore" id="cmore" hidden></div><div class="cnote" id="cnote" hidden></div>
+<nav class="nav0"><div class="wrap"><b id="ctitle">Тренажёр навыков</b><span class="cnav" id="cnav"></span></div></nav><nav class="csub" id="csub" hidden></nav><div class="cmore" id="cmore" hidden></div><div class="cnote" id="cnote" hidden></div>
 <main>
 <section id="hub" hidden><div class="band"><div class="wrap" id="hubbody"></div></div></section>
 <section id="home" hidden>
