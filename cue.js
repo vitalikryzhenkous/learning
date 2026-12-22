@@ -135,7 +135,11 @@ function build(){if(ITEMS)return ITEMS;const M=window.MECH||{P:[],LINES:[]};cons
 // ---------- шпаргалка ----------
 const FL=[['alg','Алгоритмы'],['A','Агенты'],['S','Безопасность'],['K','Контекст'],['O','Эксплуатация'],['D','Системы'],['U','Интерфейс'],['all','Все']];
 const fit=(i,f)=>f==='all'||(f==='alg'?i.kind==='alg':i.l===f);
-function lvOf(id){const c=S.c[id];if(!c)return 0;return c.ok>=4&&c.s>=8?4:c.ok>=3&&c.s>=3?3:c.ok>=1?2:1}
+// «Объясню» даёт только пересказ в другой день. Кто получил ступень по старому правилу, её сохраняет (S.old).
+if(!S.old){const o={};Object.keys(S.c).forEach(id=>{const c=S.c[id];if(c.ok>=4&&c.s>=8)o[id]=1});S.old=o;save()}
+CORE.tell.src('cue',id=>{build();const i=byId[id],v=i&&byId[i.vs?.[0]];return i&&{n:i.n,href:'#cue',parts:['Принцип','Признаки','С чем не путать'],refs:[['Принцип',i.pr],['Признаки',i.hear],['С чем не путать',(v?v.n+'. ':'')+(i.vs?.[1]||'')]]}});
+const tellBox=id=>lvOf(id)>=3||CORE.tell.has('cue',id)?CORE.tell.html('cue',id,!!S.old[id]):'';
+function lvOf(id){if(S.old[id]||CORE.tell.told('cue',id))return 4;const c=S.c[id];if(!c)return 0;return c.ok>=3&&c.s>=3?3:c.ok>=1?2:1}
 function card(i){const vs=byId[i.vs?.[0]],h=S.hide;
   return '<article class="cue" style="--lc:'+i.col+'" data-id="'+esc(i.id)+'">'+
    '<header><div class="cueh"><b class="cuen'+(h?' cuehid':'')+'">'+esc(i.n)+'</b>'+(i.en?'<span class="cueen'+(h?' cuehid':'')+'">'+esc(i.en)+'</span>':'')+'</div><span class="cuek">'+esc(i.key)+'</span></header>'+
@@ -146,7 +150,7 @@ function card(i){const vs=byId[i.vs?.[0]],h=S.hide;
     '<div><span class="cuelab">В коде</span><ul class="cuecode">'+i.code.map(c=>'<li><code>'+esc(c)+'</code></li>').join('')+'</ul></div>'+
     (i.big?'<p class="cuebig"><span class="cuelab">Сложность</span>'+esc(i.big)+'</p>':'')+
     (vs?'<p class="cuevs"><span class="cuelab">Не путай с «'+esc(vs.n)+'»</span>'+esc(i.vs[1])+'</p>':'')+
-    '<a class="cueref" href="'+esc(i.ref)+'">'+(i.kind==='alg'?'К задачам Live coding':'Открыть механику')+' →</a>'+
+    '<a class="cueref" href="'+esc(i.ref)+'">'+(i.kind==='alg'?'К задачам Live coding':'Открыть механику')+' →</a>'+tellBox(i.id)+
    '</details></article>'}
 function tree(){return '<section class="cuetree"><h2>Какой алгоритм? Вопросы по порядку</h2><ol>'+TREE.map(t=>{const a=byId[t[1]],b=t[3]&&byId[t[3]];
   return '<li><span>'+esc(t[0])+'</span><b>'+esc(a.n)+'</b>'+(b?'<small>'+esc(t[2])+'</small>':'')+'</li>'}).join('')+'</ol></section>'}
@@ -183,7 +187,7 @@ function drill(root){if(!Q)Q=pick();const {it,k,clue,opts,ans}=Q;build();
    (ans?'<div class="cueres">'+(ans===it.id?'<b class="cueyes">Верно.</b> ':'<b class="cueno">Это «'+esc(it.n)+'».</b> ')+
      '<p><span class="cuelab">Принцип</span>'+esc(it.pr)+'</p><p><span class="cuelab">Образ</span>'+esc(it.an)+'</p>'+
      (ans!==it.id&&byId[ans]?'<p><span class="cuelab">А «'+esc(byId[ans].n)+'» — это</span>'+esc(byId[ans].pr)+'</p>':'')+
-     '<div class="ctl"><button class="main" id="cuenext">Дальше</button> <a class="cueref" href="#cue">Хватит на сегодня</a></div></div>':'');
+     '<div class="ctl"><button class="main" id="cuenext">Дальше</button> <a class="cueref" href="#cue">Хватит на сегодня</a></div></div>'+(lvOf(it.id)===3&&!CORE.tell.has('cue',it.id)?tellBox(it.id):''):'');
   root.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{if(Q.ans)return;Q.ans=b.dataset.o;const ok=Q.ans===it.id;
     const prev=S.c[it.id];const g=CORE.srs.grade(prev&&prev.srs,ok?3:1);S.c[it.id]={srs:g,s:g.s,due:g.due,ok:(prev?.ok||0)+(ok?1:0)};save();CORE.log('cue');drill(root)}));
   $('cuenext')?.addEventListener('click',()=>{Q=pick();drill(root);$('cuenext')?.focus()})}

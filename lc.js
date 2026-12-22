@@ -172,8 +172,10 @@ function run(k,code){return new Promise(res=>{const d={code,fn:k.fn,mode:k.mode|
 
 // ---------- уровни ----------
 const ks=id=>S.k[id]||(S.k[id]={});
-function lv(id){const s=S.k[id];if(!s)return 0;if(s.pass&&s.cx&&s.say)return 4;if(s.pass)return 3;if(s.tried||s.pat)return 2;return s.seen?1:0}
+// s.say: галочка старого правила, полученную ступень не отбираем. Теперь «Объясню» даёт только пересказ в другой день.
+function lv(id){const s=S.k[id];if(!s)return 0;if(s.pass&&s.cx&&(s.say||CORE.tell.told('lc',id)))return 4;if(s.pass)return 3;if(s.tried||s.pat)return 2;return s.seen?1:0}
 function mark(id,f,v){ks(id)[f]=v===undefined?1:v;save();if(f!=='seen')CORE.log('lc')}
+CORE.tell.src('lc',id=>{const k=by[id];return k&&{n:k.n,href:'#lc-'+id,parts:['Идея','Почему работает','Сложность'],refs:[['Опорные пункты',k.talk]]}});
 const LVN=['—','Слышал','Пробовал','Решил','Объясню'];
 const STEPS=[['ask','Уточни'],['idea','Идея'],['code','Код'],['cx','Сложность'],['say','Объясни']];
 
@@ -199,7 +201,7 @@ function how(){root.innerHTML='<a class="back" href="#lc">← Задачи</a><h
   '<div class="two"><div class="box no"><h3>Частые ошибки</h3><ul><li>Сразу писать код, не уточнив условие.</li><li>Молчать больше минуты: интервьюер не видит, что ты думаешь.</li><li>Не назвать наивное решение и остаться ни с чем.</li><li>Не проверить код на примере перед словами «готово».</li></ul></div><div class="box ok"><h3>Что помогает</h3><ul><li>Говорить «сначала сделаю просто, потом улучшу».</li><li>Писать примеры входа и выхода комментарием в коде.</li><li>Принимать подсказку интервьюера как часть диалога, а не провал.</li><li>Тренировать вслух: здесь у каждой задачи есть шаг «Объясни».</li></ul></div></div>'}
 
 function kata(k,step){if(!S.k[k.id]?.seen)mark(k.id,'seen');const s=ks(k.id);
-  const done={ask:s.ask,idea:s.pat,code:s.pass,cx:s.cx,say:s.say};
+  const done={ask:s.ask,idea:s.pat,code:s.pass,cx:s.cx,say:s.say||CORE.tell.told('lc',k.id)};
   root.innerHTML='<a class="back" href="#lc">← Задачи</a><div class="dh" style="--c:#2e7d6b"><span class="pill">'+esc(PATS[k.pat].n)+' · '+esc(k.lvl)+'</span><h1>'+esc(k.n)+'</h1><p class="gist">'+esc(k.task)+'</p><div class="exs">'+k.ex.map(e=>'<code>'+esc(e)+'</code>').join('')+'</div></div>'+
   '<div id="lcoach"></div>'+lane(step,done)+'<div id="lstep" class="prac" style="--c:#2e7d6b"></div>';
   root.querySelectorAll('.lane2 li').forEach(li=>li.querySelector('button').addEventListener('click',()=>kata(k,+li.dataset.i)));
@@ -249,10 +251,8 @@ function cxV(k,v,go){const to=k.topts||[...new Set([k.t,...T.filter(x=>x!==k.t)]
       $('lcx').innerHTML='<div class="pfb '+(ok?'good':'bad')+'"><b>'+(ok?'Верно.':'Ответ: время '+esc(k.t)+', память '+esc(k.m)+'.')+'</b> '+esc(k.talk[k.talk.length-1])+'</div>'+nextBtn('Объяснить вслух');wireNext($('lcx'),go)}}))}
 function sayV(k,v){const s=ks(k.id);
   v.innerHTML='<h3>Объясни решение вслух за две минуты</h3><p class="anal">Скажи это своими словами, лучше вслух, даже если рядом никого. Опорные пункты:</p><ol class="talk">'+k.talk.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+
-  '<label class="okc big2"><input type="checkbox" id="lsay" '+(s.say?'checked':'')+'> Могу объяснить это решение вслух, без подсказок</label><div id="lsf"></div>'+
-  '<div class="pn">'+(K.indexOf(k)>0?'<a href="#lc-'+K[K.indexOf(k)-1].id+'">← '+esc(K[K.indexOf(k)-1].n)+'</a>':'<span></span>')+(K[K.indexOf(k)+1]?'<a href="#lc-'+K[K.indexOf(k)+1].id+'">'+esc(K[K.indexOf(k)+1].n)+' →</a>':'')+'</div>';
-  $('lsay').addEventListener('change',e=>{mark(k.id,'say',e.target.checked?1:0);const L=lv(k.id);
-    $('lsf').innerHTML=e.target.checked?'<div class="pfb '+(L===4?'good':'bad')+'">'+(L===4?'Ступень «Объясню»: задача решена, сложность названа, объяснение готово.':'Чтобы дойти до «Объясню», нужны ещё '+[!s.pass&&'пройденные тесты',!s.cx&&'верная сложность'].filter(Boolean).join(' и ')+'.')+'</div>':''})}
+  (s.pass&&s.cx?CORE.tell.html('lc',k.id,!!s.say):'<div class="pfb bad">Чтобы дойти до «Объясню», нужны ещё '+[!s.pass&&'пройденные тесты',!s.cx&&'верная сложность'].filter(Boolean).join(' и ')+'.</div>')+
+  '<div class="pn">'+(K.indexOf(k)>0?'<a href="#lc-'+K[K.indexOf(k)-1].id+'">← '+esc(K[K.indexOf(k)-1].n)+'</a>':'<span></span>')+(K[K.indexOf(k)+1]?'<a href="#lc-'+K[K.indexOf(k)+1].id+'">'+esc(K[K.indexOf(k)+1].n)+' →</a>':'')+'</div>';}
 
 CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',short:'Код',
   about:'Задачи интервью по паттернам: уточнить, найти идею, написать код с тестами, оценить сложность, объяснить.',
@@ -261,7 +261,7 @@ CORE.register({id:'lc',title:'Live coding',color:'#2e7d6b',home:'#lc',short:'К�
   match:h=>h==='lc'||h==='lc-how'||(h.startsWith('lc-')&&!!by[h.slice(3)]),
   show, hide:()=>{},
   skills:()=>K.map(k=>({id:k.id,n:k.n,g:PATS[k.pat].n,lv:lv(k.id)})),
-  next:()=>{const k=K.find(k=>lv(k.id)>0&&lv(k.id)<3)||K.find(k=>lv(k.id)<3)||K.find(k=>lv(k.id)<4);
+  next:()=>{const k=K.find(k=>lv(k.id)>0&&lv(k.id)<3)||K.find(k=>lv(k.id)<3)||K.find(k=>lv(k.id)<4&&!CORE.tell.has('lc',k.id));
     return k?{t:{ru:'Задача «'+k.n+'»',en:'Problem '+k.fn,uk:'Задача '+k.fn},why:{ru:'Паттерн «'+PATS[k.pat].n+'». Пять шагов, как на интервью: уточни, идея, код, сложность, объясни.',en:'Five steps, like an interview: clarify, idea, code, complexity, explain.',uk:'Пʼять кроків, як на інтервʼю: уточни, ідея, код, складність, поясни.'},href:'#lc-'+k.id}:null}
 });
 window.LCK=K;
