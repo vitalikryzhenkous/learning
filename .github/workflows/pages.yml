@@ -22,11 +22,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Загрузка и публикация в разных заданиях: в одном задании deploy-pages иногда не видит
+  # только что загруженный архив (actions/deploy-pages#451), а перезапуск загружает второй.
+  upload:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,6 +36,13 @@ jobs:
         with:
           # Upload entire repository
           path: '.'
+  deploy:
+    needs: upload
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
