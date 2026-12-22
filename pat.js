@@ -335,7 +335,7 @@ function catalog(root){kill();
 }
 function cmp(){const rows=[['coord','Знает весь план','Один центр','Центр упал: стоят все'],['chor','Никто целиком','Каждый сам по событиям','Трудно понять, где застряло'],['steward','Хозяин ресурса','Только хозяин пишет','Хозяин стал очередью'],['board','Общее место','Все пишут на доску','Доска превращается в свалку']];
   return '<section class="pcmp"><h2>Кто управляет: четыре ответа</h2><div class="ptw"><table><thead><tr><th>Паттерн</th><th>Кто знает процесс</th><th>Кто меняет состояние</th><th>Где ломается</th></tr></thead><tbody>'+
-   rows.map(r=>'<tr><th><a href="#pat-'+r[0]+'">'+esc(by[r[0]].n)+'</a><small>'+esc(by[r[0]].key)+'</small></th><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>').join('')+'</tbody></table></div></section>'}
+   rows.map(r=>'<tr><th><a href="#pat-'+r[0]+'">'+esc(by[r[0]].n)+'</a><small>'+esc(by[r[0]].key)+'</small></th><td data-l="Кто знает процесс">'+esc(r[1])+'</td><td data-l="Кто меняет состояние">'+esc(r[2])+'</td><td data-l="Где ломается">'+esc(r[3])+'</td></tr>').join('')+'</tbody></table></div></section>'}
 const LVN=['Не открывал','Видел','Вижу в жизни','Узнаю','Объясню'];
 
 // ---------- карточка паттерна ----------
