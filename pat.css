@@ -9,7 +9,7 @@
 .pcard .chips{display:flex;flex-wrap:wrap;gap:5px}
 .pcard.plife{grid-template-columns:minmax(0,1fr);border-left:5px solid var(--c)}
 .pen{font-size:13px;color:var(--mut)}
-.plv{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px}
+.pcard .plv{padding:0;background:none;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px}
 .pth{width:120px;height:74px;background:var(--bg);border-radius:10px}
 .pth .te path{fill:none;stroke:var(--c);stroke-width:1.6;stroke-dasharray:4 4;opacity:.7}
 .pth circle{fill:var(--bg);stroke:var(--c);stroke-width:2.2}
@@ -69,3 +69,6 @@
 .pfbx .pmrows{margin:10px 0}
 .pmut{color:var(--mut)}
 @media(max-width:560px){.pcard{grid-template-columns:minmax(0,1fr)}.pth{width:100%;height:auto;max-height:110px}.pnd{max-width:112px;font-size:13px;padding:6px 8px}.patv{padding:10px 8px}}
+@media(max-width:560px){.pcmp table{min-width:0}.pcmp table,.pcmp tbody,.pcmp tr,.pcmp th,.pcmp td{display:block}.pcmp thead{display:none}
+.pcmp tr{padding:10px 0;border-top:1px solid var(--rule)}.pcmp tr:first-child{border-top:0}.pcmp tbody th,.pcmp td{border:0;padding:3px 0}
+.pcmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}}

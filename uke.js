@@ -33,13 +33,13 @@ function arp(c){const a=CORE.ctx();if(!a)return;const f=CH[c];[0,1,2,3].forEach(
 
 // ---------- диаграмма аккорда ----------
 function diagram(c,big){const f=CH[c].split('').map(Number),w=big?150:104,h=big?176:124,x0=big?26:18,dx=(w-2*x0)/3,y0=big?34:26,dy=(h-y0-10)/4;
-  let s='<svg viewBox="0 0 '+w+' '+h+'" class="cdg2" role="img" aria-label="Аккорд '+esc(NAME(c))+': '+f.map((v,i)=>SN[i]+' '+(v?v+' лад':'открытая')).join(', ')+'">';
+  let s='<svg viewBox="0 0 '+w+' '+(big?h+10:h)+'" class="cdg2" role="img" aria-label="Аккорд '+esc(NAME(c))+': '+f.map((v,i)=>SN[i]+' '+(v?v+' лад':'открытая')).join(', ')+'">';
   s+='<rect x="'+x0+'" y="'+(y0-4)+'" width="'+(3*dx)+'" height="5" rx="2" class="nut"/>';
   for(let i=1;i<=4;i++)s+='<line x1="'+x0+'" x2="'+(x0+3*dx)+'" y1="'+(y0+i*dy)+'" y2="'+(y0+i*dy)+'" class="fret"/>';
   for(let i=0;i<4;i++){const x=x0+i*dx;s+='<line x1="'+x+'" x2="'+x+'" y1="'+y0+'" y2="'+(y0+4*dy)+'" class="str"/>';
     if(f[i]===0)s+='<circle cx="'+x+'" cy="'+(y0-14)+'" r="'+(big?6:4.5)+'" class="open"/>';
     else s+='<circle cx="'+x+'" cy="'+(y0+(f[i]-.5)*dy)+'" r="'+(big?10:7.5)+'" class="dotc"/>'}
-  if(big)SN.forEach((n,i)=>{s+='<text x="'+(x0+i*dx)+'" y="'+(h-0)+'" class="sn">'+n+'</text>'});
+  if(big)SN.forEach((n,i)=>{s+='<text x="'+(x0+i*dx)+'" y="'+(h+6)+'" class="sn">'+n+'</text>'});
   return s+'</svg>'}
 function chordCard(c,opt){opt=opt||{};return '<div class="chc'+(opt.cls?' '+opt.cls:'')+'" data-c="'+esc(c)+'"><button type="button" class="chb" data-play="'+esc(c)+'" aria-label="Сыграть '+esc(NAME(c))+'"><b>'+esc(NAME(c))+'</b>'+diagram(c,opt.big)+'<span class="fing">'+CH[c].split('').join(' ')+'</span></button>'+
   (opt.ok?'<label class="okc"><input type="checkbox" data-ok="'+esc(c)+'" '+(S.ok[c]?'checked':'')+'> звучит чисто</label>':'')+'</div>'}
