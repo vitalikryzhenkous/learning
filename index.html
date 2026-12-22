@@ -886,7 +886,9 @@ function codeHTML(p,hl){
 }
 
 const LV=['Не открывал','Слышал','Пробовал','Применил','Объясню'];
-function lvl(id){const m=S.m[id];if(!m)return 0;if(m.x)return 4;if(m.o&&m.a&&m.s)return 3;if(m.o||m.a||m.s)return 2;return m.seen?1:0}
+function lvl(id){const m=S.m[id];if(!m)return 0;if(m.x||CORE.tell.told('sd',id))return 4;if(m.o&&m.a&&m.s)return 3;if(m.o||m.a||m.s)return 2;return m.seen?1:0}
+// m.x: старая кнопка «Могу объяснить», ступень остаётся. Новую даёт только пересказ в другой день.
+CORE.tell.src('sd',id=>{const p=by[id];return p&&{n:p.n,href:'#'+id,parts:['Принцип','Цена','Когда не нужен'],refs:[['Принцип',p.so],['Цена',(X.CX[id]||{}).tr||p.mi[0]],['Когда не нужен',p.no.map(x=>Array.isArray(x)?x[0]:x)]]}});
 function mark(id,k){S.m[id]=S.m[id]||{};S.m[id][k]=1;save();CORE.log('sd')}
 const shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 function practice(root,p){
@@ -938,8 +940,8 @@ function practice(root,p){
   }
   function explain(){const m=S.m[p.id]||{};
     body.innerHTML='<div class="pfb good"><b>Все три упражнения пройдены.</b> Последний шаг — объяснить вслух, как на интервью.</div><p class="pq" style="margin-top:12px">Скажи за минуту, не подглядывая:</p><ol class="pexp"><li>Какую проблему решает «'+esc(p.n)+'»?</li><li>Как она работает по шагам?</li><li>Чем ты платишь (трейд-офф)?</li><li>Где она есть или будет у тебя в argo и на узлах?</li></ol>'+
-    (m.x?'<p class="pq"><b>Отмечено: могу объяснить.</b> Повторить через неделю — лучший способ не забыть.</p>':'<div class="ctl"><button type="button" class="go" id="px">Могу объяснить</button><button type="button" id="py">Пока нет, повторю позже</button></div>');
-    if(!m.x){$('px').addEventListener('click',()=>{mark(p.id,'x');navHTML();explain()});$('py').addEventListener('click',()=>{cur='o';show()})}}
+    CORE.tell.html('sd',p.id,!!m.x)+'<div class="ctl"><button type="button" id="py">Повторить упражнения</button></div>';
+    $('py').addEventListener('click',()=>{cur='o';show()})}
   const m=S.m[p.id]||{};if(m.o&&m.a&&m.s){navHTML();explain()}else show();
 }
 

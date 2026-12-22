@@ -41,3 +41,9 @@
 #fwd .ctl button.fwx{border-color:var(--rule);color:var(--mut);font-weight:600}
 .fwone .fww{border-color:color-mix(in srgb,var(--f) 25%,var(--rule))}
 .fw5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:420px}#fwd .fw5 button{padding:0}
+/* Граница и пересказы карточек */
+.fwown{list-style:none;padding:0;margin:0 0 12px}.fwown li{border-top:1px solid var(--rule);padding:12px 0}.fwown .fwm{margin:8px 0 0}
+.fwseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+.fwseg button{border:2px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.fwseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tellb{border:2px solid var(--rule);border-radius:14px;padding:14px 16px;margin:12px 0}.tellb p{margin:0 0 6px}.tellb:focus{outline:0}

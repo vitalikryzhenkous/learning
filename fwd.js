@@ -1,8 +1,9 @@
-// Модуль «Вперёд»: что изменил ИИ («Сдвиг»), что остаётся людям («Что остаётся»), как развивать пять навыков («Навыки») и цикл «сначала попытка» («Тренировка»).
+// Модуль «Вперёд»: что изменил ИИ («Сдвиг»), что остаётся людям («Что остаётся»), как развивать пять навыков («Навыки»), цикл «сначала попытка» («Тренировка») и что держать самому («Граница»).
+// Здесь же пересказы для всех модулей: ступень «Объясню» даёт только свой текст в другой день (CORE.tell).
 // Ответ, цена и название паттерна не попадают на страницу, пока нет своей попытки и уверенности.
 (function(){
 'use strict';
-const {$,esc,DAY}=CORE;const {S,save}=CORE.store('fwd-v1',{c:{},w:null,k:{}});
+const {$,esc,DAY}=CORE;const {S,save}=CORE.store('fwd-v1',{c:{},w:null,k:{},t:{},b:{at:0,s:{}}});
 const COL='#a8326f',MIN=12,MINR=40,WAIT=2,FRESH=90;
 
 // ---------- факты: у каждого условие, источник и дата проверки ----------
@@ -121,6 +122,8 @@ const WEEK=['Отдал ИИ одно дело целиком и провери�
 
 // ---------- журнал изменений тренажёра ----------
 const LOG=[
+ {at:'2026-12-22',n:'Ступень «Объясню» только за свой текст в другой день',w:'С ИИ люди завышают свой результат: думали 16,5 из 20, на деле 13. Выбор ответа и галочка этого не покажут. Уже полученные ступени остались.',h:'#fwd-train'},
+ {at:'2026-12-22',n:'Экран «Граница»',w:'Что держать самому, а что отдать ИИ, решаешь раз в месяц. Модели меняются быстро, вечного списка нет.',h:'#fwd-edge'},
  {at:'2026-12-22',n:'Новый раздел «Вперёд»',w:'ИИ берёт на себя готовые ответы. Тренировать стоит попытку, цену решения и объяснение своими словами.'},
  {at:'2026-12-22',n:'Экран «Что остаётся»',w:'Вопрос «что делать, если ИИ лучше во всём» важнее любого списка навыков.',h:'#fwd-stay'},
  {at:'2026-12-22',n:'Экран «Навыки»: пять упражнений с записью',w:'Список навыков без способа тренировать ничего не меняет.',h:'#fwd-skills'},
@@ -164,8 +167,8 @@ const PARTS=['Решение','Цена','Подвох'],RPARTS=['Принцип
 
 // ---------- состояние одного паттерна ----------
 // st: текущий шаг, mx: самый дальний открытый шаг, conf: уверенность до ответа, ok: что было в попытке,
-// due: когда откроется пересказ, r: пересказ {t,conf,ok,shown}, runs: прошлые пересказы, lv: лучшая ступень.
-const fresh=()=>({st:0,mx:0,a:'',b:'',c:'',f:'',conf:0,ok:[0,0,0],cs:0,due:0,r:{t:'',conf:0,ok:[0,0,0],shown:0}});
+// due: когда откроется пересказ, r: пересказ {t,conf,ok,shown}, rep: повтор пересказа без новой попытки, runs: прошлые пересказы, lv: лучшая ступень.
+const fresh=()=>({st:0,mx:0,a:'',b:'',c:'',f:'',conf:0,ok:[0,0,0],cs:0,due:0,rep:0,r:{t:'',conf:0,ok:[0,0,0],shown:0}});
 const st=id=>S.c[id]||(S.c[id]=Object.assign(fresh(),{runs:[],lv:0}));
 const peek=id=>S.c[id]||Object.assign(fresh(),{runs:[],lv:0});
 const lvOf=id=>peek(id).lv||0;
@@ -227,7 +230,8 @@ function skills(root){
    SK.map((k,i)=>{const n=klog(k.id).length;return '<a class="box fwc" href="#fwd-skill-'+(i+1)+'"><h2>'+k.t+'</h2><p>'+esc(k.w)+'</p><span class="fwlv">'+esc(k.ex)+' · '+k.tm+'</span><b class="cuego fwgo">'+(n?n+' '+plural(n,'запись','записи','записей'):'Начать')+'</b></a>'}).join('')+'</div>'+
    '<p class="fwm">Упражнения собрал Claude по исследованиям. Сами упражнения никто не проверял, поэтому у каждого есть признак роста: смотри на него, а не на число записей.</p>'}
 // Уверенность против итога: в каждой группе видно, сколько ответов оказались верными.
-const tally=log=>{const g={};log.forEach(e=>{if(e.res!=null){const x=g[e.conf]||(g[e.conf]=[0,0]);x[1]++;x[0]+=e.res}});const k=Object.keys(g).map(Number).sort((a,b)=>b-a),n=k.reduce((a,c)=>a+g[c][1],0);
+const group=log=>{const g={};log.forEach(e=>{if(e.res!=null){const x=g[e.conf]||(g[e.conf]=[0,0]);x[1]++;x[0]+=e.res}});const k=Object.keys(g).map(Number).sort((a,b)=>b-a);return {g,k,n:k.reduce((a,c)=>a+g[c][1],0)}};
+const tally=log=>{const {g,k,n}=group(log);
   return n?'<div class="fwcs"><b>Уверенность и итог.</b><ul>'+k.map(c=>'<li>Говорил '+c+'%: верно '+g[c][0]+' из '+g[c][1]+'</li>').join('')+'</ul>'+(n<10?'<p class="fwm">Выводы делай после 10 ответов, сейчас '+n+'.</p>':'')+'</div>':''};
 const kprompt=(k,e)=>'Я тренирую навык «'+k.t.toLowerCase()+'».\n\n'+k.q.map((q,i)=>q[0]+': '+e.f[i]).join('\n')+(k.conf?'\nУверенность, что ответ верен: '+e.conf+'%':'')+'\n\n'+k.ai;
 function skill(root,i,just){const k=SK[i],x=kst(k.id),e=just?x.log[0]:null,nx=SK[(i+1)%SK.length];
@@ -274,6 +278,7 @@ function status(p){const x=peek(p.id);
 function train(root){
   root.innerHTML='<h1>Тренировка</h1><p class="lead">Сначала твоя попытка, потом принцип. Название паттерна и ответ скрыты, пока ты не напишешь своё решение.</p><div class="pgrid fwl">'+
    P.map((p,i)=>{const s=status(p),x=peek(p.id);return '<a class="box fwc" href="#fwd-case-'+(i+1)+'"><h2>'+esc(open(x)?p.n:p.t)+'</h2><p>'+esc(p.sit)+'</p><span class="fwlv">'+CORE.sig(x.lv,COL)+' '+LVN[x.lv]+' · '+esc(s[0])+'</span><b class="cuego fwgo">'+s[1]+'</b></a>'}).join('')+'</div>'+
+   tellList()+'<h2 class="fwh">Как идёт случай</h2>'+
    '<ol class="fwst">'+STEP.map((s,i)=>'<li><b>'+s+'</b> '+['Пишешь решение и уверенность, ответа ещё нет.','Сам ищешь общее у двух случаев из жизни.','Сверяешь: решение, цена, подвох.','Отличаешь от похожего паттерна.','Claude задаёт вопросы, готового ответа не даёт.','Через '+WAIT+' дня, без страницы и без ИИ. Только он даёт «Объясню».'][i]+'</li>').join('')+'</ol>'+
    '<p class="fwm">Тексты хранятся только в этом браузере.</p>'}
 
@@ -299,14 +304,88 @@ function step(p,x){const s=x.st,lock=x.mx>=2;
   return ''}
 
 // Пересказ: до срока закрыт, в срок показывает только вопрос, принцип открывается после своего текста.
-function retell(p,x){const r=x.r;
+// Один и тот же экран служит случаям и карточкам других модулей: у карточки свои части (parts), опоры (refs) и адрес.
+function retell(p,x){const r=x.r,parts=p.parts||RPARTS;
   if(r.done){const n=r.ok.filter(Boolean).length;return '<p class="fwbig"><b>'+(n===3?'Ступень «Объясню» получена.':'В пересказе '+n+' из 3.')+'</b></p><div class="fwme"><b>Твой пересказ, уверенность '+r.conf+'%</b><p>'+esc(r.t)+'</p></div>'+ref(p)+
-    '<p class="fwm">'+(n===3?'Через месяц можно пройти заново и сравнить с этим текстом.':'Перечитай то, чего не хватило, и попробуй ещё раз через '+WAIT+' дня.')+'</p><div class="ctl"><button type="button" class="'+(n===3?'':'go')+'" data-a="'+(n===3?'again':'later')+'">'+(n===3?'Пройти заново':'Повторить через '+WAIT+' дня')+'</button><a class="cuego cuego2" href="#pat-'+p.id+'">Схема паттерна</a></div>'}
+    '<p class="fwm">'+(n===3?'Через месяц можно пройти заново и сравнить с этим текстом.':'Перечитай то, чего не хватило, и попробуй ещё раз через '+WAIT+' дня.')+'</p><div class="ctl"><button type="button" class="'+(n===3?'':'go')+'" data-a="'+(n===3?'again':'later')+'">'+(n===3?'Пройти заново':'Повторить через '+WAIT+' дня')+'</button><a class="cuego cuego2" href="'+(p.href||'#pat-'+p.id)+'">'+(p.href?'Открыть карточку':'Схема паттерна')+'</a></div>'}
+  if(!ripe(x)&&p.parts)return '<p class="fwbig">Своими словами, без страницы и без ИИ: '+esc(list(parts))+'.</p><p class="fwcs"><b>Откроется '+inDay(x.due)+'.</b> Главная сама напомнит.'+(x.lv<4?' Ступень «Объясню» даёт только пересказ.':'')+'</p><div class="ctl"><a class="cuego fwgo" href="'+p.href+'">К карточке</a><a class="cuego cuego2" href="#fwd-train">Все пересказы</a></div>';
   if(!ripe(x))return '<p class="fwbig">Назовёшь принцип, цену и случай, когда паттерн не нужен. Без страницы и без ИИ.</p><p class="fwcs"><b>Откроется '+inDay(x.due)+'.</b> Главная сама напомнит. После пересказа ступень станет «Объясню».</p><p class="fwm">В попытке было '+x.ok.filter(Boolean).length+' из 3, уверенность '+x.conf+'%.</p><div class="ctl"><button type="button" data-st="4">Назад</button><a class="cuego fwgo" href="#fwd-train">К списку</a></div>';
-  if(!r.shown)return '<p class="fwbig">Объясни «'+esc(p.n)+'» так, будто коллега слышит об этом впервые.</p>'+area('r',r.t,'Принцип, цена и когда не нужен',0,'Без страницы и без ИИ. Подсказки откроются после твоего текста.')+conf(r.conf)+
+  if(!r.shown)return '<p class="fwbig">Объясни «'+esc(p.n)+'» так, будто коллега слышит об этом впервые.</p>'+area('r',r.t,cap(list(parts)),0,'Без страницы и без ИИ. Подсказки откроются после твоего текста.')+conf(r.conf)+
     '<div class="ctl"><button type="button" class="go" data-a="show" id="fwnx">Сверить</button></div><p class="fwm" id="fwhint">Три-четыре фразы и уверенность, потом сверка.</p>';
-  return '<div class="fwme"><b>Твой пересказ, уверенность '+r.conf+'%</b><p>'+esc(r.t)+'</p></div>'+ref(p)+'<p class="fwq" id="fwok">Что было в твоём тексте?</p>'+checks(RPARTS,r.ok)+'<div class="ctl"><button type="button" class="go" data-a="done">Записать</button></div>'}
-const ref=p=>'<p class="fwcs"><b>Принцип.</b> '+esc(p.g)+'</p><p class="fwcs"><b>Цена.</b> '+esc(p.cost)+'</p><div class="fwcs"><b>Когда не нужен.</b><ul>'+p.no.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>';
+  return '<div class="fwme"><b>Твой пересказ, уверенность '+r.conf+'%</b><p>'+esc(r.t)+'</p></div>'+ref(p)+'<p class="fwq" id="fwok">Что было в твоём тексте?</p>'+checks(parts,r.ok)+'<div class="ctl"><button type="button" class="go" data-a="done">Записать</button></div>'}
+const list=a=>a.slice(0,-1).join(', ').toLowerCase()+' и '+a[a.length-1].toLowerCase();
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const ref=p=>p.refs?p.refs.map(([n,v])=>Array.isArray(v)?'<div class="fwcs"><b>'+esc(n)+'.</b><ul>'+v.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':'<p class="fwcs"><b>'+esc(n)+'.</b> '+esc(v)+'</p>').join(''):'<p class="fwcs"><b>Принцип.</b> '+esc(p.g)+'</p><p class="fwcs"><b>Цена.</b> '+esc(p.cost)+'</p><div class="fwcs"><b>Когда не нужен.</b><ul>'+p.no.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>';
+
+// Шаги пересказа. Попытку пишем в счёт один раз: у повтора (rep) её уверенность уже учтена.
+function told(x,a){const r=x.r;
+  if(a==='show'){r.shown=1;return true}
+  if(a==='done'){r.done=1;r.at=Date.now();x.runs.push({at:r.at,a:x.rep?0:x.conf||0,ak:(x.ok||[]).slice(),conf:r.conf,ok:r.ok.slice(),t:r.t});if(r.ok.every(Boolean))up(x,4);CORE.log('fwd');return true}
+  if(a==='later'||a==='again'&&!x.cs){x.r=fresh().r;x.rep=1;x.due=midnight(Date.now(),WAIT);return true}
+  return false}
+
+// ---------- пересказы карточек из других модулей ----------
+// S.t['модуль:карточка']: {mx,due,r,runs,lv}. Модуль даёт карточку через CORE.tell.src, кнопку и статус берёт из CORE.tell.html.
+const SRC={};
+const card=k=>{const i=k.indexOf(':'),f=SRC[k.slice(0,i)];return f?f(k.slice(i+1)):null};
+const taddr=k=>'#fwd-tell-'+k.replace(':','-');
+const tells=()=>Object.keys(S.t).map(k=>({k,x:S.t[k],p:card(k)})).filter(e=>e.p).sort((a,b)=>!!a.x.r.done-!!b.x.r.done||a.x.due-b.x.due);
+const tellHTML=(k,old)=>{const x=S.t[k],link=(t,go)=>'<div class="ctl"><a class="cuego'+(go?'':' cuego2')+'" href="'+taddr(k)+'">'+t+'</a></div>';
+  if(x&&ripe(x))return '<p><b>Пересказ открыт.</b> Пять минут, без страницы и без ИИ.</p>'+link('Пересказать',true);
+  if(x&&!x.r.done)return '<p><b>Пересказ откроется '+inDay(x.due)+'.</b> Главная напомнит. До этого можно ещё раз пройти карточку.</p>';
+  if(x&&x.r.ok.every(Boolean))return '<p><b>Объяснил своими словами '+day(x.r.at)+'.</b></p>'+link('Посмотреть пересказ');
+  if(x)return '<p><b>В пересказе '+x.r.ok.filter(Boolean).length+' из 3.</b> Можно повторить в другой день.</p>'+link('Посмотреть пересказ');
+  return '<p>'+(old?'<b>Ступень «Объясню» получена по старому правилу и остаётся.</b> Подтверди её своим текстом.':'<b>Осталась ступень «Объясню».</b> Её даёт только свой текст в другой день.')+' Пересказ откроется через '+WAIT+' дня.</p><div class="ctl"><button type="button" class="go" data-tell="'+esc(k)+'"'+(old?' data-old="1"':'')+'>'+(old?'Подтвердить':'Могу объяснить')+'</button></div>'};
+CORE.tell={
+  src:(mod,f)=>{SRC[mod]=f},
+  has:(mod,id)=>!!S.t[mod+':'+id],
+  told:(mod,id)=>(S.t[mod+':'+id]||{}).lv===4,
+  html:(mod,id,old)=>'<div class="tellb">'+tellHTML(mod+':'+id,old)+'</div>'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tell]');if(!b)return;const k=b.dataset.tell;
+  if(!S.t[k]){S.t[k]={mx:5,due:midnight(Date.now(),WAIT),r:fresh().r,runs:[],lv:0};save();CORE.log('fwd')}
+  const box=b.closest('.tellb');box.innerHTML=tellHTML(k);box.tabIndex=-1;box.focus({preventScroll:true})});
+function tellList(){const a=tells();if(!a.length)return '';
+  return '<h2 class="fwh">Пересказы карточек</h2><ul class="fwlog fwgr">'+a.map(({k,x,p})=>'<li><a href="'+taddr(k)+'">'+esc(p.n)+'</a><span>'+(ripe(x)?'<b>Открыт, можно пересказать</b>':x.r.done?'Пересказано '+day(x.r.at)+', '+x.r.ok.filter(Boolean).length+' из 3':'Откроется '+inDay(x.due))+'</span></li>').join('')+'</ul>'}
+function tell(root,k,focus){const x=S.t[k],p=card(k);
+  root.innerHTML='<p class="pback"><a href="#fwd-train">← Тренировка</a></p><div class="fwcol"><h1 class="fwt" tabindex="-1">'+(x.r.done||ripe(x)?'Пересказ':'Пересказ через '+WAIT+' дня')+'</h1>'+(x.r.done||!ripe(x)?'<p class="fwm">'+esc(p.n)+'</p>':'')+retell(p,x)+'</div>';
+  const nx=root.querySelector('#fwnx'),hint=root.querySelector('#fwhint'),col=root.querySelector('.fwcol');
+  const sync=()=>{if(!nx)return;const ok=long(x.r.t,MINR)&&!!x.r.conf;nx.disabled=!ok;if(hint)hint.hidden=ok};sync();
+  col.addEventListener('input',e=>{if(e.target.dataset.k==='r'){x.r.t=e.target.value;save();sync()}});
+  col.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.conf){x.r.conf=+d.conf;col.querySelectorAll('[data-conf]').forEach(y=>y.setAttribute('aria-pressed',y===b));save();return sync()}
+    if(d.ok){x.r.ok[+d.ok]=x.r.ok[+d.ok]?0:1;b.setAttribute('aria-pressed',!!x.r.ok[+d.ok]);return save()}
+    if(d.a==='show'&&nx.disabled)return;
+    if(told(x,d.a)){save();tell(root,k,true)}});
+  if(focus)top(root)}
+
+// ---------- экран «Граница» ----------
+// d: начальное положение (0 сам, 1 вместе, 2 ИИ), tr: навык из лётной книжки, который владелец тренирует.
+const OWN=[{id:'arch',t:'Архитектура и границы',tr:1,d:0},{id:'review',t:'Проверка чужого кода',tr:1,d:0},{id:'debug',t:'Первая догадка при отладке',tr:1,d:1},{id:'syntax',t:'Синтаксис и шаблоны',tr:0,d:2},{id:'nodes',t:'Команды на узлах',tr:0,d:2}];
+const POS=['Сам','Вместе','ИИ'],MONTH=30,NEED=10,GAP=.2;
+const pos=k=>{const s=S.b.s[k.id]||{o:k.d};if(s.till&&s.till<=Date.now()){s.o=s.was;s.till=0;s.back=1;save()}return s};
+const edgeDue=()=>S.b.at&&S.b.at+MONTH*DAY<=Date.now();
+// Ответ засчитан, если есть всё, о чём спрашивали: в попытке решение и цена, в пересказе все три части.
+const answers=()=>Object.values(S.c).concat(Object.values(S.t)).flatMap(x=>(x.runs||[]).flatMap(r=>[r.a?{conf:r.a,res:r.ak[0]&&r.ak[1]?1:0}:null,{conf:r.conf,res:r.ok.every(Boolean)?1:0}])).filter(Boolean);
+function trust(){const {g,k,n}=group(answers());
+  const say=c=>{const [y,m]=g[c],d=c/100-y/m;return m<5?'пока мало ответов':d>=GAP?'<b>здесь ты уверен зря</b>':d<=-GAP?'<b>здесь ты знаешь больше, чем думаешь</b>':'уверенность совпадает с итогом'};
+  return '<article class="fwone"><h2>Счёт уверенности</h2>'+(n<NEED?'<p>Счёт появится после '+NEED+' ответов, сейчас '+n+'.</p>':'<ul class="fwk">'+k.map(c=>'<li>Говорил «уверен на '+c+'%»: верно '+g[c][0]+' из '+g[c][1]+', '+say(c)+'.</li>').join('')+'</ul>')+
+   '<p class="fwm">Ответы берутся из законченных пересказов. Верно, если в попытке были решение и цена, а в пересказе все три части. Отмечаешь ты сам, поэтому счёт честен настолько, насколько честны отметки.</p><div class="ctl"><a class="cuego fwgo" href="#fwd-train">'+(n<NEED?'Добавить ответ':'К тренировке')+'</a></div></article>'}
+function edge(root){
+  const row=k=>{const s=pos(k),ask=k.tr&&s.o===2;
+    return '<li><b id="fwo-'+k.id+'">'+k.t+'</b><div class="fwseg" role="group" aria-labelledby="fwo-'+k.id+'">'+POS.map((n,i)=>'<button type="button" data-own="'+k.id+','+i+'" aria-pressed="'+(s.o===i)+'">'+n+'</button>').join('')+'</div>'+
+     (ask?s.till?'<p class="fwm">Отдано до '+day(s.till)+', потом вернётся в «'+POS[s.was]+'».</p>':s.off?'<p class="fwm">Отдано совсем. Вернуть можно в любой момент.</p>':'<p class="fwm"><b>Этот навык ты тренируешь.</b> Отдать совсем или только на неделю?</p><div class="ctl"><button type="button" data-give="'+k.id+',week">На неделю</button><button type="button" data-give="'+k.id+',off">Совсем</button></div>':
+      s.back?'<p class="fwm">Неделя прошла, навык снова у тебя.</p>':'')+'</li>'};
+  root.innerHTML='<h1 class="fwt" tabindex="-1">Граница</h1><p class="lead">Что держишь сам, что делаете вместе, что отдал.</p><div class="fwcol">'+
+   (edgeDue()?'<p class="fwcs"><b>Прошёл месяц.</b> Модели изменились, проверь каждую строку заново.</p>':'')+
+   '<ul class="fwown">'+OWN.map(row).join('')+'</ul>'+
+   '<div class="ctl"><button type="button" class="go" data-a="keep">Всё верно на месяц</button></div><p class="fwm" id="fwe" aria-live="polite">'+(S.b.at?'Проверено '+num(S.b.at)+', пересмотреть '+num(S.b.at+MONTH*DAY)+'.':'Начальные положения предложил Claude по твоей лётной книжке. Поправь и подтверди.')+'</p>'+
+   trust()+'<p class="fwm">Не знаешь, куда отнести дело? <a href="#fwd-stay">Три вопроса на экране «Что остаётся»</a>.</p></div>';
+  root.querySelector('.fwcol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let sel;
+    if(d.own){const [id,o]=d.own.split(','),k=OWN.find(q=>q.id===id),s=pos(k);if(s.o===+o)return;S.b.s[id]={o:+o,was:s.o===2?k.d:s.o};sel='[data-own="'+d.own+'"]'}
+    else if(d.give){const [id,h]=d.give.split(','),s=S.b.s[id];if(h==='week')s.till=midnight(Date.now(),7);else s.off=1;sel='[data-own="'+id+',2"]'}
+    else if(d.a==='keep'){S.b.at=Date.now();CORE.log('fwd');sel='[data-a=keep]'}
+    else return;
+    save();edge(root);root.querySelector(sel).focus({preventScroll:true})})}
 
 function run(root,i,focus){const p=P[i],x=st(p.id),s=x.st,rt=s===5;
   const head=s===2?'Принцип: '+p.n.toLowerCase():rt&&!ripe(x)&&!x.r.done?'Пересказ через '+WAIT+' дня':STEP[s];
@@ -328,9 +407,7 @@ function run(root,i,focus){const p=P[i],x=st(p.id),s=x.st,rt=s===5;
       if(s===1){up(x,2);if(x.mx<2)CORE.log('fwd')}
       if(s===4&&!x.due)x.due=midnight(Date.now(),WAIT);
       x.st=s+1;x.mx=Math.max(x.mx,x.st);return go()}
-    if(d.a==='show'){x.r.shown=1;return go()}
-    if(d.a==='done'){const r=x.r;r.done=1;r.at=Date.now();x.runs.push({at:r.at,a:x.conf,ak:x.ok.slice(),conf:r.conf,ok:r.ok.slice(),t:r.t});if(r.ok.every(Boolean))up(x,4);CORE.log('fwd');return go()}
-    if(d.a==='later'){x.r=fresh().r;x.due=midnight(Date.now(),WAIT);return go()}
+    if(told(x,d.a))return go();
     if(d.a==='again'){Object.assign(x,fresh());return go()}
   });
   if(focus)top(root)
@@ -343,20 +420,24 @@ function show(h){$('fwd').hidden=false;const root=$('fwdbody');
   const n=/^fwd-skill-(\d+)$/.exec(h),k=n?n[1]-1:-1;
   if(SK[k]){skill(root,k);return SK[k].t}
   if(h.startsWith('fwd-skill')){skills(root);return 'Навыки'}
+  if(h==='fwd-edge'){edge(root);return 'Граница'}
+  if(h.startsWith('fwd-tell-')){const k=h.slice(9).replace('-',':');if(S.t[k]&&card(k)){tell(root,k);return 'Пересказ'}}
   if(h!=='fwd'){train(root);return 'Тренировка'}
   shift(root);return 'Вперёд'}
 
 CORE.register({id:'fwd',title:'Вперёд',color:COL,home:'#fwd',
   about:'Что изменил ИИ и как теперь учиться: своя попытка до ответа, цена решения, пересказ через два дня.',
   lv:LVN,
-  sub:[['Сдвиг','#fwd',h=>h==='fwd'],['Что остаётся','#fwd-stay',h=>h==='fwd-stay'],['Навыки','#fwd-skills',h=>h.startsWith('fwd-skill')],['Тренировка','#fwd-train',h=>h==='fwd-train'||h.startsWith('fwd-case')]],
+  sub:[['Сдвиг','#fwd',h=>h==='fwd'],['Что остаётся','#fwd-stay',h=>h==='fwd-stay'],['Навыки','#fwd-skills',h=>h.startsWith('fwd-skill')],['Тренировка','#fwd-train',h=>h==='fwd-train'||h.startsWith('fwd-case')||h.startsWith('fwd-tell')],['Граница','#fwd-edge',h=>h==='fwd-edge']],
   match:h=>h==='fwd'||h.startsWith('fwd-'),
   show,hide:()=>{$('fwd').hidden=true},
   skills:()=>P.map((p,i)=>({id:'fwd-'+p.id,n:name(p,i),g:'Цикл',lv:lvOf(p.id)})),
   next:()=>{const at=f=>P.findIndex(p=>f(peek(p.id)));const href=i=>'#fwd-case-'+(i+1);
     const d=at(ripe);if(d>=0)return {t:{ru:'Пересказать «'+P[d].n+'» своими словами',en:'Retell case '+(d+1)+' in your own words',uk:'Переказати випадок '+(d+1)+' своїми словами'},why:{ru:'Прошло два дня. Без страницы и без ИИ, пять минут. Только пересказ даёт «Объясню».',en:'Two days have passed. No page, no AI, five minutes. Only this earns "Can explain".',uk:'Минуло два дні. Без сторінки й без ШІ, пʼять хвилин. Лише переказ дає «Поясню».'},href:href(d),urgent:2};
+    const o=tells().find(e=>ripe(e.x));if(o)return {t:{ru:'Пересказать «'+o.p.n+'» своими словами',en:'Retell a card in your own words',uk:'Переказати картку своїми словами'},why:{ru:'Срок подошёл. Без страницы и без ИИ, пять минут. Только пересказ даёт «Объясню».',en:'It is due. No page, no AI, five minutes. Only this earns "Can explain".',uk:'Термін настав. Без сторінки й без ШІ, пʼять хвилин. Лише переказ дає «Поясню».'},href:taddr(o.k),urgent:2};
     const c=at(x=>x.mx<5&&(x.mx||x.a));if(c>=0)return {t:{ru:'Продолжить случай '+(c+1)+', шаг '+(peek(P[c].id).st+1)+' из 6',en:'Continue case '+(c+1)+', step '+(peek(P[c].id).st+1)+' of 6',uk:'Продовжити випадок '+(c+1)+', крок '+(peek(P[c].id).st+1)+' із 6'},why:{ru:'Попытка уже записана, осталось дойти до пересказа.',en:'Your attempt is saved; the retelling is still ahead.',uk:'Спробу записано, лишилося дійти до переказу.'},href:href(c),urgent:false};
     const n=at(x=>!x.mx&&!x.a&&!x.lv);if(n>=0)return {t:{ru:P[n].t+': что изменишь?',en:'Case '+(n+1)+': what would you change?',uk:'Випадок '+(n+1)+': що зміниш?'},why:{ru:'Сначала своя попытка, потом принцип.',en:'Your own attempt first, then the principle.',uk:'Спочатку власна спроба, потім принцип.'},href:href(n),urgent:false};
+    if(edgeDue())return {t:{ru:'Пересмотреть границу: что сам, что отдал ИИ',en:'Review the boundary: what you keep, what AI does',uk:'Переглянути межу: що сам, що віддав ШІ'},why:{ru:'Прошёл месяц, модели изменились. Две минуты.',en:'A month has passed and the models have changed. Two minutes.',uk:'Минув місяць, моделі змінилися. Дві хвилини.'},href:'#fwd-edge',urgent:false};
     // Случаи пройдены: один навык в неделю, первым тот, где записей меньше.
     if(!SK.some(k=>klog(k.id).some(e=>e.at>=monday()))){const k=SK.reduce((a,b)=>klog(b.id).length<klog(a.id).length?b:a),i=SK.indexOf(k)+1;
       return {t:{ru:'Навык недели: '+k.t.toLowerCase(),en:'Skill of the week: exercise '+i,uk:'Навичка тижня: вправа '+i},why:{ru:k.ex+', '+k.tm+'.',en:'One short exercise with your own notes.',uk:'Одна коротка вправа з власним записом.'},href:'#fwd-skill-'+i,urgent:false}}

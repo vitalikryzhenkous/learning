@@ -318,9 +318,14 @@ function thumb(p){const W=120,H=74,pts=p.nodes.map(n=>[10+(W-20)*n[0]/100,8+(H-1
 
 // ---------- уровни ----------
 const lifeKeys=p=>p.life.map((_,k)=>p.id+':'+k);
-function lvOf(id){const p=by[id];if(!S.seen[id])return 0;const lens=Object.keys(S.lens[id]||{}).length;
+// «Объясню» даёт только пересказ в другой день. Кто получил ступень по старому правилу, её сохраняет (S.old).
+function base(id){const p=by[id];if(!S.seen[id])return 0;const lens=Object.keys(S.lens[id]||{}).length;
   const ok=lifeKeys(p).concat(['r:'+id]).reduce((a,k)=>a+((S.c[k]&&S.c[k].ok)||0),0);
-  if(ok>=4&&lens>=p.life.length)return 4;if(ok>=2)return 3;if(lens>=1||ok)return 2;return 1}
+  if(!S.old&&ok>=4&&lens>=p.life.length)return 4;if(ok>=2)return 3;if(lens>=1||ok)return 2;return 1}
+if(!S.old){const o={};P.forEach(p=>{if(base(p.id)===4)o[p.id]=1});S.old=o;save()}
+const lvOf=id=>S.old[id]||CORE.tell.told('pat',id)?4:base(id);
+CORE.tell.src('pat',id=>{const p=by[id];return p&&{n:p.n,href:'#pat-'+id,parts:['Принцип','Цена','Когда не нужен'],refs:[['Принцип',p.g],['Цена',p.cost],['Когда не нужен',p.no]]}});
+const tellBox=id=>lvOf(id)>=3||CORE.tell.has('pat',id)?CORE.tell.html('pat',id,!!S.old[id]):'';
 let V=null;const kill=()=>{if(V){V.destroy();V=null}};
 
 // ---------- каталог ----------
@@ -349,7 +354,7 @@ function detail(root,id,lk){kill();const p=by[id];const mb=mechBy();if(!S.seen[i
    '<div class="box"><h3>Как сказать на интервью</h3><p class="psay">«'+esc(p.say)+'»</p><h3>Цена</h3><p>'+esc(p.cost)+'</p></div></div>'+
    '<div class="ptwo"><div class="box ok"><h3>Когда брать</h3><ul>'+p.use.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="box no"><h3>Когда не надо</h3><ul>'+p.no.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>'+
    '<div class="ptwo"><div class="box"><h3>Путают с</h3><p><a href="#pat-'+p.vs[0]+'">'+esc(by[p.vs[0]].n)+'</a>: '+esc(p.vs[1])+'</p></div>'+
-   '<div class="box"><h3>Механики в каталоге</h3><div class="prel">'+p.mech.filter(m=>mb[m]).map(m=>'<a href="#'+m+'">'+esc(mb[m].n)+'</a>').join('')+'</div></div></div>'+
+   '<div class="box"><h3>Механики в каталоге</h3><div class="prel">'+p.mech.filter(m=>mb[m]).map(m=>'<a href="#'+m+'">'+esc(mb[m].n)+'</a>').join('')+'</div></div></div>'+tellBox(id)+
    '<div class="pn">'+(pv?'<a href="#pat-'+pv.id+'">← '+esc(pv.n)+'</a>':'<span></span>')+(nx?'<a href="#pat-'+nx.id+'">'+esc(nx.n)+' →</a>':'')+'</div>';
   const gist=()=>{const l=lens<0?null:p.life[lens];
     $('pgist').innerHTML='<div class="box pg"><h3>Суть'+(l?': '+esc(l.t):'')+'</h3><p>'+esc(l?l.g:p.g)+'</p></div><div class="box pg pins"><h3>Инсайт</h3><p>'+esc(l?l.i:p.ins)+'</p></div>';
@@ -397,7 +402,7 @@ function drill(root){kill();const mode=S.mode==='b'?'b':'a';const key=pickQ(mode
     const k=p.life.indexOf(l);
     $('pfb').innerHTML='<div class="pfbx '+(ok?'good':'')+'"><p class="big"><b>'+(ok?'Верно.':'Это «'+esc(p.n)+'».')+'</b> '+esc(l.i)+'</p>'+
      '<div class="pmrows">'+p.nodes.map((n,j)=>'<div><span>'+esc(l.n[j])+'</span><i>=</i><b>'+esc(n[2])+'</b></div>').join('')+'</div>'+
-     '<p class="pmut">'+esc(p.ins)+'</p><div class="ctl"><button type="button" class="main" data-a="next">Дальше</button><a class="cuego cuego2" href="#pat-'+p.id+'/'+k+'">Посмотреть схему</a></div></div>';
+     '<p class="pmut">'+esc(p.ins)+'</p><div class="ctl"><button type="button" class="main" data-a="next">Дальше</button><a class="cuego cuego2" href="#pat-'+p.id+'/'+k+'">Посмотреть схему</a></div></div>'+(lvOf(p.id)===3&&!CORE.tell.has('pat',p.id)?tellBox(p.id):'');
     $('pfb').querySelector('[data-a=next]').addEventListener('click',()=>drill(root));$('pfb').querySelector('[data-a=next]').focus()});
 }
 
