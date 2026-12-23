@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="fwd.css">
 <link rel="stylesheet" href="aiv.css">
 <link rel="stylesheet" href="mgr.css">
+<link rel="stylesheet" href="fde.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -765,6 +766,7 @@ html.morev{overflow:hidden}
 <section id="fwd" hidden><div class="band"><div class="wrap" id="fwdbody"></div></div></section>
 <section id="cue" hidden><div class="band"><div class="wrap" id="cuebody"></div></div></section>
 <section id="aiv" hidden><div class="band"><div class="wrap" id="aivbody"></div></div></section>
+<section id="fde" hidden><div class="band"><div class="wrap" id="fdebody"></div></div></section>
 <section id="mgr" hidden><div class="band"><div class="wrap" id="mgrbody"></div></div></section>
 <section id="pat" hidden><div class="band"><div class="wrap" id="patbody"></div></div></section>
 </main>
@@ -1167,6 +1169,10 @@ addEventListener('claude:export',e=>e.detail.setRows('#lines',P.map(p=>({'Лин
 <script src="mgr-sims.js"></script>
 <script src="mgr-coe.js"></script>
 <script src="mgr.js"></script>
+<script src="fde-data.js"></script>
+<script src="fde-kit.js"></script>
+<script src="fde-cr.js"></script>
+<script src="fde.js"></script>
 <script>CORE.start()</script>
 </body>
 </html>
